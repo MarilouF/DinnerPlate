@@ -9,7 +9,7 @@
 
 ```bash
 # Clone or navigate to the project directory
-cd recettes
+cd DinnerPlate
 
 # Start all services
 docker compose up -d
@@ -18,13 +18,15 @@ docker compose up -d
 docker compose ps
 
 # Access the application
-# Frontend: http://localhost:3000
+# Frontend (Next.js): http://localhost:3000
 # Backend API: http://localhost:5000/api/health
 ```
 
+> **Note**: Frontend uses Next.js 16.4.6 with React 19.
+
 ## Manual Setup
 
-### Backend (Python)
+### Backend (Flask)
 
 1. Navigate to the backend directory:
 ```bash
@@ -44,11 +46,11 @@ pip install -r requirements.txt
 
 > **Note**: The project requires **Python 3.12** for compatibility with SQLAlchemy 2.0.23.
 
-4. Configure environment variables:
+4. Configure environment variables (optional, defaults work for Docker):
 ```bash
 # Copy and edit the .env file
 cp .env .env.local
-# Edit .env.local with your database credentials
+# Edit .env.local with your database credentials if using local PostgreSQL
 ```
 
 5. Initialize the database:
@@ -56,8 +58,8 @@ cp .env .env.local
 # Using Python
 python -c "from app import app, init_db; init_db()"
 
-# Or manually with psql
-psql postgresql://recipes_user:recipes_password@localhost:5432/recipes_db -f init_db.sql
+# Or manually with psql (if running PostgreSQL locally on port 5433)
+psql postgresql://recipes_user:recipes_password@localhost:5433/recipes_db -f init_db.sql
 ```
 
 6. Run the backend:
@@ -67,7 +69,7 @@ python app.py
 gunicorn -w 4 -b 0.0.0.0:5000 app:app
 ```
 
-### Frontend (React)
+### Frontend (Next.js)
 
 1. Navigate to the frontend directory:
 ```bash
@@ -81,9 +83,11 @@ npm install
 
 3. Start the development server:
 ```bash
-npm start
+npm run dev
 # Access at http://localhost:3000
 ```
+
+> **Note**: Frontend uses Next.js 16.4.6 with React 19.
 
 ## Database Setup
 
@@ -97,8 +101,8 @@ The database is automatically set up with Docker Compose. The initial schema inc
 ### Manual Setup
 
 ```bash
-# Create database and tables
-psql postgresql://recipes_user:recipes_password@localhost:5432/recipes_db -f backend/init_db.sql
+# Create database and tables (note port 5433 for Docker)
+psql postgresql://recipes_user:recipes_password@localhost:5433/recipes_db -f backend/init_db.sql
 ```
 
 ## Development Workflow
@@ -113,7 +117,7 @@ docker compose up backend -d
 docker compose up frontend -d
 ```
 
-3. Access at http://localhost:3000
+3. Access at http://localhost:3000 (Next.js development server)
 
 ## API Endpoints
 
@@ -141,7 +145,7 @@ docker compose up frontend -d
 ### Frontend won't connect to backend
 - Ensure backend is running before starting frontend
 - Check CORS configuration in backend
-- Verify proxy settings in `package.json`
+- Verify NEXT_PUBLIC_API_URL in .env is correct
 
 ### Database connection errors
 - Verify PostgreSQL is accessible

@@ -2,7 +2,7 @@
 
 A full-stack web application for managing cooking recipes with:
 - **Backend**: Python 3.12 (Flask) with PostgreSQL
-- **Frontend**: Node.js with React typescript
+- **Frontend**: Node.js with Next.js and React 19
 - **Database**: PostgreSQL
 
 ## Features
@@ -39,12 +39,14 @@ python app.py
 
 > **Note**: This project requires **Python 3.12** for optimal compatibility with SQLAlchemy. Python 3.14 is not yet fully supported.
 
-#### Frontend
+#### Frontend (Next.js)
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
+
+> **Note**: Frontend uses **Next.js 16.4.6** with React 19. Dev server runs on `http://localhost:3000`
 
 ## Database Schema
 
@@ -53,4 +55,4 @@ The PostgreSQL database will include:
 - `ingredients` table (id, name, quantity, unit, recipe_id)
 - `categories` table (id, name)
 
-> **Note**: This project uses `docker compose` (without hyphen) which is the modern Docker Compose plugin version included with Docker Engine 20.10+.
+> **Note**: Frontend uses Next.js 16.4.6 with React 19. The development server runs on port 3000.
