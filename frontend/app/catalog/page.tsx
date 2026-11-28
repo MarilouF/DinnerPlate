@@ -1,11 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import RecipeList from './components/RecipeList';
-import RecipeForm from './components/RecipeForm';
-import RecipeDetail from './components/RecipeDetail';
-import { updateRecipeCallback } from './lib/recipeFormCallback';
-import type { Recipe } from './types/recipe';
+import RecipeList from '../components/RecipeList';
+import RecipeForm from '../components/RecipeForm';
+import RecipeDetail from '../components/RecipeDetail';
+import { updateRecipeCallback } from '../lib/recipeFormCallback';
+import type { Recipe } from '../types/recipe';
 
 function RecipeApp() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
