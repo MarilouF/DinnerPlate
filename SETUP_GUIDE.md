@@ -1,0 +1,165 @@
+# Setup Guide for Cooking Recipes Web App
+
+## Prerequisites
+
+- Docker and Docker Compose (recommended)
+- OR Python 3.12+ and Node.js 18+ for manual setup
+
+## Quick Start with Docker
+
+```bash
+# Clone or navigate to the project directory
+cd recettes
+
+# Start all services
+docker compose up -d
+
+# Check if services are running
+docker compose ps
+
+# Access the application
+# Frontend: http://localhost:3000
+# Backend API: http://localhost:5000/api/health
+```
+
+## Manual Setup
+
+### Backend (Python)
+
+1. Navigate to the backend directory:
+```bash
+cd backend
+```
+
+2. Create a virtual environment:
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
+
+3. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+> **Note**: The project requires **Python 3.12** for compatibility with SQLAlchemy 2.0.23.
+
+4. Configure environment variables:
+```bash
+# Copy and edit the .env file
+cp .env .env.local
+# Edit .env.local with your database credentials
+```
+
+5. Initialize the database:
+```bash
+# Using Python
+python -c "from app import app, init_db; init_db()"
+
+# Or manually with psql
+psql postgresql://recipes_user:recipes_password@localhost:5432/recipes_db -f init_db.sql
+```
+
+6. Run the backend:
+```bash
+python app.py
+# Or for production:
+gunicorn -w 4 -b 0.0.0.0:5000 app:app
+```
+
+### Frontend (React)
+
+1. Navigate to the frontend directory:
+```bash
+cd frontend
+```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Start the development server:
+```bash
+npm start
+# Access at http://localhost:3000
+```
+
+## Database Setup
+
+### Using Docker
+
+The database is automatically set up with Docker Compose. The initial schema includes:
+
+- **Categories**: 6 default categories (Desserts, Main Courses, Appetizers, Salads, Soups, Vegetarian)
+- **Sample Recipe**: Classic Chocolate Chip Cookies with ingredients
+
+### Manual Setup
+
+```bash
+# Create database and tables
+psql postgresql://recipes_user:recipes_password@localhost:5432/recipes_db -f backend/init_db.sql
+```
+
+## Development Workflow
+
+1. Start backend first (it initializes the database):
+```bash
+docker compose up backend -d
+```
+
+2. Start frontend:
+```bash
+docker compose up frontend -d
+```
+
+3. Access at http://localhost:3000
+
+## API Endpoints
+
+### Recipes
+- `GET /api/recipes` - Get all recipes
+- `GET /api/recipes/:id` - Get a specific recipe
+- `POST /api/recipes` - Create a new recipe
+- `PUT /api/recipes/:id` - Update a recipe
+- `DELETE /api/recipes/:id` - Delete a recipe
+
+### Categories
+- `GET /api/categories` - Get all categories
+- `POST /api/categories` - Create a new category
+
+### Ingredients
+- `GET /api/ingredients` - Get all ingredients (optional query params for filtering)
+
+## Troubleshooting
+
+### Backend won't start
+- Check if PostgreSQL is running: `docker compose ps postgres`
+- Verify database credentials in `.env`
+- Check logs: `docker compose logs backend`
+
+### Frontend won't connect to backend
+- Ensure backend is running before starting frontend
+- Check CORS configuration in backend
+- Verify proxy settings in `package.json`
+
+### Database connection errors
+- Verify PostgreSQL is accessible
+- Check database user and password
+- Ensure database exists: `psql postgresql://recipes_user:recipes_password@localhost:5432/`
+
+## Adding New Features
+
+### New Models
+1. Update `backend/models.py` with new SQLAlchemy models
+2. Add routes in `backend/app.py`
+3. Update frontend components as needed
+
+### New API Endpoints
+1. Define route in `backend/app.py`
+2. Add to frontend `App.js` routes
+3. Create component in `frontend/src/components/`
+
+## License
+
+MIT License - Feel free to use and modify!

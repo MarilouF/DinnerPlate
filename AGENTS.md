@@ -1,0 +1,24 @@
+# Agents
+
+This project uses Pi coding agent with custom skills for managing the services.
+
+## Security Policy
+
+**IMPORTANT:** The agent should **NOT** modify any files outside this project directory.
+
+- All file modifications must be within `.agents/`, `frontend/`, `backend/`, or other project directories
+- If the agent needs to edit a file outside this scope, it **MUST** ask the user for authorization before proceeding
+- Never write to, create, or modify files in your home directory, system directories, or other projects without explicit user confirmation
+
+## Skills
+
+### backend
+
+Manages the backend Docker container. Available commands:
+- `/backend start` - Start the backend container
+- `/backend stop` - Stop the backend container  
+- `/backend restart` - Restart the backend container
+
+To use, type one of the commands above in Pi.
+
+**Skill location:** `.agents/skills/backend/SKILL.md`

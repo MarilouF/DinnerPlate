@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: recipes-db
+    environment:
+      POSTGRES_USER: recipes_user
+      POSTGRES_PASSWORD: recipes_password
+      POSTGRES_DB: recipes_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U recipes_user -d recipes_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: recipes-backend
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgresql://recipes_user:recipes_password@postgres:5432/recipes_db
+      FLASK_ENV: development
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      - /app/__pycache__
+
+  frontend:
+    build: ./frontend
+    container_name: recipes-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      REACT_APP_API_URL: http://backend:5000/api
+      NEXT_PUBLIC_API_URL: http://backend:5000/api
+
+volumes:
+  postgres_data:
