@@ -1,6 +1,12 @@
 'use client';
 
 import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 import type { Recipe, RecipeFormProps, Category } from "../types/recipe";
 
 function RecipeForm({ onSubmit, existingRecipe }: RecipeFormProps) {
@@ -54,257 +60,124 @@ function RecipeForm({ onSubmit, existingRecipe }: RecipeFormProps) {
   };
 
   return (
-    <div
-      style={{
-        maxWidth: "600px",
-        margin: "0 auto",
-        padding: "20px",
-        backgroundColor: "#f8f9fa",
-        borderRadius: "8px",
-      }}
-    >
-      <h2 style={{ textAlign: "center", marginBottom: "20px" }}>
-        {existingRecipe ? "Edit Recipe" : "Add New Recipe"}
-      </h2>
+    <Card className="mx-auto w-full max-w-xl">
+      <CardHeader>
+        <CardTitle className="text-center text-xl">
+          {existingRecipe ? "Edit Recipe" : "Add New Recipe"}
+        </CardTitle>
+      </CardHeader>
 
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: "15px" }}>
-          <label
-            style={{
-              display: "block",
-              marginBottom: "5px",
-              fontWeight: "bold",
-            }}
-          >
-            Recipe Name *
-          </label>
-          <input
-            type="text"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-            style={{
-              width: "100%",
-              padding: "8px",
-              fontSize: "16px",
-              border: "1px solid #ddd",
-              borderRadius: "4px",
-              boxSizing: "border-box",
-            }}
-          />
-        </div>
-
-        <div style={{ marginBottom: "15px" }}>
-          <label
-            style={{
-              display: "block",
-              marginBottom: "5px",
-              fontWeight: "bold",
-            }}
-          >
-            Description
-          </label>
-          <textarea
-            name="description"
-            value={formData.description}
-            onChange={handleChange}
-            rows={3}
-            style={{
-              width: "100%",
-              padding: "8px",
-              fontSize: "16px",
-              border: "1px solid #ddd",
-              borderRadius: "4px",
-              boxSizing: "border-box",
-            }}
-          />
-        </div>
-
-        <div style={{ marginBottom: "15px" }}>
-          <label
-            style={{
-              display: "block",
-              marginBottom: "5px",
-              fontWeight: "bold",
-            }}
-          >
-            Category
-          </label>
-          <select
-            name="category_id"
-            value={formData.category_id}
-            onChange={handleChange}
-            style={{
-              width: "100%",
-              padding: "8px",
-              fontSize: "16px",
-              border: "1px solid #ddd",
-              borderRadius: "4px",
-            }}
-          >
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: "15px",
-            marginBottom: "15px",
-          }}
-        >
-          <div>
-            <label
-              style={{
-                display: "block",
-                marginBottom: "5px",
-                fontWeight: "bold",
-              }}
-            >
-              Prep Time (minutes)
-            </label>
-            <input
-              type="number"
-              name="prep_time_minutes"
-              value={formData.prep_time_minutes}
+      <CardContent>
+        <form onSubmit={handleSubmit} className="grid gap-4">
+          <div className="grid gap-2">
+            <Label htmlFor="name">Recipe Name *</Label>
+            <Input
+              id="name"
+              type="text"
+              name="name"
+              value={formData.name}
               onChange={handleChange}
               required
-              min="0"
-              style={{
-                width: "100%",
-                padding: "8px",
-                fontSize: "16px",
-                border: "1px solid #ddd",
-                borderRadius: "4px",
-                boxSizing: "border-box",
-              }}
             />
           </div>
 
-          <div>
-            <label
-              style={{
-                display: "block",
-                marginBottom: "5px",
-                fontWeight: "bold",
-              }}
-            >
-              Cook Time (minutes)
-            </label>
-            <input
-              type="number"
-              name="cook_time_minutes"
-              value={formData.cook_time_minutes}
+          <div className="grid gap-2">
+            <Label htmlFor="description">Description</Label>
+            <Textarea
+              id="description"
+              name="description"
+              value={formData.description}
               onChange={handleChange}
-              required
-              min="0"
-              style={{
-                width: "100%",
-                padding: "8px",
-                fontSize: "16px",
-                border: "1px solid #ddd",
-                borderRadius: "4px",
-                boxSizing: "border-box",
-              }}
+              rows={3}
             />
           </div>
-        </div>
 
-        <div style={{ marginBottom: "15px" }}>
-          <label
-            style={{
-              display: "block",
-              marginBottom: "5px",
-              fontWeight: "bold",
-            }}
-          >
-            Servings
-          </label>
-          <input
-            type="number"
-            name="servings"
-            value={formData.servings}
-            onChange={handleChange}
-            required
-            min="1"
-            style={{
-              width: "100%",
-              padding: "8px",
-              fontSize: "16px",
-              border: "1px solid #ddd",
-              borderRadius: "4px",
-              boxSizing: "border-box",
-            }}
-          />
-        </div>
+          <div className="grid gap-2">
+            <Label htmlFor="category_id">Category</Label>
+            <NativeSelect
+              id="category_id"
+              name="category_id"
+              value={formData.category_id}
+              onChange={handleChange}
+              className="w-full"
+            >
+              {categories.map((cat) => (
+                <NativeSelectOption key={cat.id} value={cat.id}>
+                  {cat.name}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
 
-        <div style={{ marginBottom: "20px" }}>
-          <label
-            style={{
-              display: "block",
-              marginBottom: "5px",
-              fontWeight: "bold",
-            }}
-          >
-            Instructions
-          </label>
-          <textarea
-            name="instructions"
-            value={formData.instructions}
-            onChange={handleChange}
-            rows={6}
-            required
-            style={{
-              width: "100%",
-              padding: "8px",
-              fontSize: "16px",
-              border: "1px solid #ddd",
-              borderRadius: "4px",
-              boxSizing: "border-box",
-            }}
-          />
-        </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="prep_time_minutes">Prep Time (minutes)</Label>
+              <Input
+                id="prep_time_minutes"
+                type="number"
+                name="prep_time_minutes"
+                value={formData.prep_time_minutes}
+                onChange={handleChange}
+                required
+                min="0"
+              />
+            </div>
 
-        <div style={{ display: "flex", gap: "10px" }}>
-          <button
-            type="submit"
-            style={{
-              flex: 1,
-              padding: "12px",
-              backgroundColor: "#28a745",
-              color: "white",
-              border: "none",
-              borderRadius: "4px",
-              fontSize: "16px",
-              cursor: "pointer",
-            }}
-          >
-            {existingRecipe ? "Update Recipe" : "Add Recipe"}
-          </button>
-          <button
-            type="button"
-            onClick={() => window.history.back()}
-            style={{
-              padding: "12px 20px",
-              backgroundColor: "#6c757d",
-              color: "white",
-              border: "none",
-              borderRadius: "4px",
-              fontSize: "16px",
-              cursor: "pointer",
-            }}
-          >
-            Cancel
-          </button>
-        </div>
-      </form>
-    </div>
+            <div className="grid gap-2">
+              <Label htmlFor="cook_time_minutes">Cook Time (minutes)</Label>
+              <Input
+                id="cook_time_minutes"
+                type="number"
+                name="cook_time_minutes"
+                value={formData.cook_time_minutes}
+                onChange={handleChange}
+                required
+                min="0"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-2">
+            <Label htmlFor="servings">Servings</Label>
+            <Input
+              id="servings"
+              type="number"
+              name="servings"
+              value={formData.servings}
+              onChange={handleChange}
+              required
+              min="1"
+            />
+          </div>
+
+          <div className="grid gap-2">
+            <Label htmlFor="instructions">Instructions</Label>
+            <Textarea
+              id="instructions"
+              name="instructions"
+              value={formData.instructions}
+              onChange={handleChange}
+              rows={6}
+              required
+            />
+          </div>
+
+          <div className="mt-2 flex gap-2">
+            <Button type="submit" size="lg" className="flex-1">
+              {existingRecipe ? "Update Recipe" : "Add Recipe"}
+            </Button>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              onClick={() => window.history.back()}
+            >
+              Cancel
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
   );
 }
 

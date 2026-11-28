@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import type { Recipe, Ingredient } from '../types/recipe';
 
 interface RecipeDetailProps {
@@ -35,64 +37,63 @@ function RecipeDetail({ recipe, ingredients, onEdit }: RecipeDetailProps) {
 
   if (!recipeData) {
     return (
-      <div style={{ textAlign: 'center', padding: '50px', color: '#666' }}>
-        <h2>Loading...</h2>
+      <div className="py-12 text-center text-muted-foreground">
+        <h2 className="text-xl font-semibold">Loading...</h2>
       </div>
     );
   }
 
   return (
-    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '20px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-        <h2 style={{ margin: 0 }}>{recipeData.name}</h2>
+    <div className="mx-auto w-full max-w-3xl space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-2xl font-semibold tracking-tight">{recipeData.name}</h2>
         {recipeData.id !== undefined && (
-          <button 
-            onClick={() => onEdit(recipeData.id!)}
-            style={{ padding: '8px 16px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-          >
-            Edit
-          </button>
+          <Button onClick={() => onEdit(recipeData.id!)}>Edit</Button>
         )}
       </div>
 
       {recipeData.description && (
-        <p style={{ marginBottom: '20px', color: '#555', lineHeight: '1.6' }}>{recipeData.description}</p>
+        <p className="leading-relaxed text-muted-foreground">{recipeData.description}</p>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '15px', marginBottom: '20px', padding: '15px', backgroundColor: '#f8f9fa', borderRadius: '8px' }}>
-        <div>
-          <strong style={{ display: 'block', color: '#666', fontSize: '0.9em' }}>Prep Time</strong>
-          <span style={{ fontSize: '1.2em' }}>⏱️ {recipeData.prep_time_minutes} min</span>
-        </div>
-        <div>
-          <strong style={{ display: 'block', color: '#666', fontSize: '0.9em' }}>Cook Time</strong>
-          <span style={{ fontSize: '1.2em' }}>🔥 {recipeData.cook_time_minutes} min</span>
-        </div>
-        <div>
-          <strong style={{ display: 'block', color: '#666', fontSize: '0.9em' }}>Servings</strong>
-          <span style={{ fontSize: '1.2em' }}>🍽️ {recipeData.servings}</span>
-        </div>
-      </div>
+      <Card>
+        <CardContent className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-4">
+          <div>
+            <strong className="block text-sm font-medium text-muted-foreground">Prep Time</strong>
+            <span className="text-lg">⏱️ {recipeData.prep_time_minutes} min</span>
+          </div>
+          <div>
+            <strong className="block text-sm font-medium text-muted-foreground">Cook Time</strong>
+            <span className="text-lg">🔥 {recipeData.cook_time_minutes} min</span>
+          </div>
+          <div>
+            <strong className="block text-sm font-medium text-muted-foreground">Servings</strong>
+            <span className="text-lg">🍽️ {recipeData.servings}</span>
+          </div>
+        </CardContent>
+      </Card>
 
-      <div style={{ marginBottom: '30px' }}>
-        <h3 style={{ marginBottom: '10px' }}>Instructions</h3>
-        <div style={{ padding: '15px', backgroundColor: '#fff', border: '1px solid #ddd', borderRadius: '8px', lineHeight: '1.8' }}>
-          {recipeData.instructions}
-        </div>
-      </div>
+      <section className="space-y-2">
+        <h3 className="text-lg font-semibold">Instructions</h3>
+        <Card>
+          <CardContent className="leading-loose whitespace-pre-line">
+            {recipeData.instructions}
+          </CardContent>
+        </Card>
+      </section>
 
       {ingredientsData.length > 0 && (
-        <div>
-          <h3 style={{ marginBottom: '10px' }}>Ingredients</h3>
-          <ul style={{ padding: 0, margin: 0, listStyle: 'none' }}>
+        <section className="space-y-2">
+          <h3 className="text-lg font-semibold">Ingredients</h3>
+          <ul className="divide-y divide-border">
             {ingredientsData.map((ingredient) => (
-              <li key={ingredient.id} style={{ padding: '8px 0', borderBottom: '1px solid #eee', display: 'flex', justifyContent: 'space-between' }}>
+              <li key={ingredient.id} className="flex justify-between py-2">
                 <span>{ingredient.quantity} {ingredient.unit}</span>
-                <strong>{ingredient.name}</strong>
+                <strong className="font-medium">{ingredient.name}</strong>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       )}
     </div>
   );

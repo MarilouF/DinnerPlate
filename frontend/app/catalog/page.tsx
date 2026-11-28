@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
 import RecipeList from '../components/RecipeList';
 import RecipeForm from '../components/RecipeForm';
 import RecipeDetail from '../components/RecipeDetail';
@@ -135,46 +136,22 @@ function RecipeApp() {
   };
 
   return (
-    <div
-      style={{
-        fontFamily: 'Arial, sans-serif',
-        maxWidth: '1200px',
-        margin: '0 auto',
-        padding: '20px',
-      }}
-    >
-      <header style={{ marginBottom: '30px', textAlign: 'center' }}>
-        <h1>🍳 Cooking Recipes Manager</h1>
-        <nav style={{ marginTop: '10px' }}>
-          <button
+    <div className="mx-auto w-full max-w-6xl p-6">
+      <header className="mb-8 flex flex-col items-center gap-4 text-center">
+        <h1 className="text-3xl font-semibold tracking-tight">🍳 Cooking Recipes Manager</h1>
+        <nav className="flex gap-3">
+          <Button
+            variant={view === 'list' ? 'default' : 'outline'}
             onClick={() => setView('list')}
-            style={{
-              marginRight: '20px',
-              textDecoration: 'none',
-              color: '#007bff',
-              padding: '8px 16px',
-              border: '1px solid #007bff',
-              borderRadius: '4px',
-              backgroundColor: 'transparent',
-              cursor: 'pointer',
-            }}
           >
             All Recipes
-          </button>
-          <button
+          </Button>
+          <Button
+            variant={view === 'add' ? 'default' : 'outline'}
             onClick={() => setView('add')}
-            style={{
-              textDecoration: 'none',
-              color: '#007bff',
-              padding: '8px 16px',
-              border: '1px solid #007bff',
-              borderRadius: '4px',
-              backgroundColor: 'transparent',
-              cursor: 'pointer',
-            }}
           >
             Add Recipe
-          </button>
+          </Button>
         </nav>
       </header>
 
