@@ -150,6 +150,7 @@ docker compose up frontend -d
 
 ### Recipes
 - `GET /api/recipes` - List recipes. Optional `q` (name/ingredient search, case- and accent-insensitive) and repeatable `effort`, `duration`, `type` filters (OR within a category, AND across)
+- `GET /api/recipes/random` - A random recipe matching the same `q` / filter params as the list; `exclude=<id>` skips that recipe unless it is the only match
 - `GET /api/recipes/:id` - Get a recipe
 - `POST /api/recipes` - Create a recipe (the id is generated from the name)
 - `PUT /api/recipes/:id` - Replace a recipe's fields (the id never changes)

@@ -14,6 +14,17 @@ def list_recipes():
     return jsonify([recipe.to_dict() for recipe in found]), 200
 
 
+@bp.get("/random")
+def random_recipe():
+    """Same `q` / filter params as the list, plus `exclude` (the id currently shown)."""
+    recipe = recipes.random_recipe(
+        request.args.get("q", "").strip(),
+        request.args,
+        exclude_id=request.args.get("exclude") or None,
+    )
+    return jsonify(recipe.to_dict()), 200
+
+
 @bp.get("/<recipe_id>")
 def get_recipe(recipe_id):
     return jsonify(recipes.get_recipe(recipe_id).to_dict()), 200

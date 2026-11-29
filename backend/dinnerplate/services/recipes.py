@@ -18,11 +18,22 @@ NAME_TAKEN = "A recipe with this name already exists."
 
 def list_recipes(query: str, filter_args) -> List[Recipe]:
     """`query` searches name and ingredients; `filter_args` (a MultiDict) holds the category filters."""
-    recipes = Recipe.query
-    if query:
-        recipes = recipes.filter(search_filter(Recipe, query))
-    recipes = recipes.filter(*filter_conditions(Recipe, filter_args))
-    return recipes.order_by(Recipe.name).all()
+    return _matching(query, filter_args).order_by(Recipe.name).all()
+
+
+def random_recipe(query: str, filter_args, exclude_id: Optional[str] = None) -> Recipe:
+    """
+    A random recipe among those `list_recipes` would return. `exclude_id` (the one
+    currently shown) is skipped unless it's the only match, so "another one" changes.
+    """
+    candidates = _matching(query, filter_args)
+    pick = None
+    if exclude_id:
+        pick = candidates.filter(Recipe.id != exclude_id).order_by(func.random()).first()
+    pick = pick or candidates.order_by(func.random()).first()
+    if not pick:
+        raise ApiError.not_found("Recipe")
+    return pick
 
 
 def get_recipe(recipe_id: str) -> Recipe:
@@ -81,6 +92,14 @@ def add_ingredients_to_keep(recipe_id: str) -> Mapping[str, List[str]]:
         return keep.add_items(recipe.required_ingredients or [])
     except Exception as error:
         raise ApiError(502, "Failed to update Google Keep") from error
+
+
+def _matching(query: str, filter_args):
+    """Recipes matching the search `query` and the category filters (OR within, AND across)."""
+    recipes = Recipe.query
+    if query:
+        recipes = recipes.filter(search_filter(Recipe, query))
+    return recipes.filter(*filter_conditions(Recipe, filter_args))
 
 
 def _validated(payload: Any) -> dict:

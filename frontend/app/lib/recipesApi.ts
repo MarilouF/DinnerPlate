@@ -10,13 +10,38 @@ type RecipeListOptions = {
   filters?: RecipeFilters;
 };
 
-/** Lists recipes; searching and filtering happen on the backend. */
-export const fetchRecipes = ({ query, filters }: RecipeListOptions = {}): Promise<Recipe[]> => {
+const listParams = ({ query, filters }: RecipeListOptions) => {
   const params = new URLSearchParams();
   if (query) params.set("q", query);
   if (filters) writeFilters(params, filters);
+  return params;
+};
+
+const withSearch = (path: string, params: URLSearchParams) => {
   const search = params.toString();
-  return apiFetch<Recipe[]>(search ? `/recipes?${search}` : "/recipes");
+  return search ? `${path}?${search}` : path;
+};
+
+/** Lists recipes; searching and filtering happen on the backend. */
+export const fetchRecipes = (options: RecipeListOptions = {}): Promise<Recipe[]> =>
+  apiFetch<Recipe[]>(withSearch("/recipes", listParams(options)));
+
+/**
+ * A random recipe among those `fetchRecipes(options)` would list, or null if none match.
+ * `excludeId` is skipped unless it's the only match.
+ */
+export const fetchRandomRecipe = async ({
+  excludeId,
+  ...options
+}: RecipeListOptions & { excludeId?: string }): Promise<Recipe | null> => {
+  const params = listParams(options);
+  if (excludeId) params.set("exclude", excludeId);
+  try {
+    return await apiFetch<Recipe>(withSearch("/recipes/random", params));
+  } catch (error) {
+    if (isNotFound(error)) return null;
+    throw error;
+  }
 };
 
 /** Fetches a recipe; renders the nearest not-found page if the backend has no such id. */

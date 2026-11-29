@@ -16,7 +16,7 @@ export const RecipeDetailsHeader = ({ recipeId, name }: RecipeDetailsHeaderProps
       </div>
       <div className="flex shrink-0 items-center gap-1">
         <EditRecipeLink recipeId={recipeId} />
-        <DeleteRecipeButton recipeId={recipeId} />
+        <DeleteRecipeButton recipeId={recipeId} recipeName={name} />
       </div>
     </div>
   );

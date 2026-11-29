@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { NewRecipeButton } from "../components/NewRecipeButton";
+import { SurpriseMeButton } from "../components/SurpriseMe/SurpriseMeButton";
 import { RecipeCatalog } from "../components/RecipeCatalog/RecipeCatalog";
 import { RecipeCatalogSkeleton } from "../components/RecipeCatalog/RecipeCatalogSkeleton";
 import {
@@ -35,7 +36,10 @@ export default function CatalogPage(props: PageProps<"/catalog">) {
           </Suspense>
         </div>
         <div className="flex items-center justify-between pb-4 border-b">
-          <h1 className="text-xl">My Recipes</h1>
+          <div className="flex flex-col">
+            <h1 className="text-xl">My Recipes</h1>
+            <SurpriseMeButton />
+          </div>
           <NewRecipeButton />
         </div>
       </header>
