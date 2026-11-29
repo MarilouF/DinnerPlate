@@ -100,8 +100,24 @@ npm run dev
 
 The database is automatically set up with Docker Compose. The initial schema includes:
 
-- **Categories**: 6 default categories (Desserts, Main Courses, Appetizers, Salads, Soups, Vegetarian)
-- **Sample Recipe**: Classic Chocolate Chip Cookies with ingredients
+- **Tables**: created automatically when the backend starts
+
+Sample data is **not** loaded automatically; see [Seeding sample data](#seeding-sample-data).
+
+### Seeding sample data
+
+The seed contains 6 categories (Desserts, Main Courses, Appetizers, Salads, Soups, Vegetarian) and ~20 sample recipes from `backend/seeds/`. Run it manually once the backend is up:
+
+```bash
+# Backend in Docker
+docker compose exec backend python seeds/seed_database.py
+
+# Backend running locally (.env.local pointing at localhost:5433)
+cd backend
+python seeds/seed_database.py
+```
+
+The seeder is idempotent: rows are upserted by id, so running it again resets the sample recipes to their seed values without duplicating them, and recipes you created yourself are left untouched. To start from an empty database instead, remove the volume with `docker compose down -v`, then start and seed again.
 
 ### Manual Setup
 

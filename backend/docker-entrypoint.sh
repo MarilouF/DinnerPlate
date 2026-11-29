@@ -24,9 +24,6 @@ with app.app_context():
 print('Tables created successfully')
 "
 
-# Load sample data from seeds directory
-echo "Loading sample data..."
-python /app/seeds/seed_database.py
 
 # Verify tables were created
 echo "Verifying tables..."

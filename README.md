@@ -21,6 +21,9 @@ A full-stack web application for managing cooking recipes with:
 # Start all services
 docker compose up -d
 
+# Load the sample recipes (first run, or any time to reset them; safe to repeat)
+docker compose exec backend python seeds/seed_database.py
+
 # Access the application
 # Frontend: http://localhost:3000
 # Backend API: http://localhost:5000
@@ -39,6 +42,9 @@ pip install -r requirements.txt
 cp .env.example .env
 # Edit .env with your database credentials
 python app.py
+
+# In another terminal, load the sample recipes (safe to repeat)
+python seeds/seed_database.py
 ```
 
 > **Note**: This project requires **Python 3.12** for optimal compatibility with SQLAlchemy. Python 3.14 is not yet fully supported.
