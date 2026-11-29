@@ -6,36 +6,88 @@ Flask API for managing recipes with PostgreSQL
 import os
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+from flask_migrate import Migrate
 from dotenv import load_dotenv
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
-import os
+from flask_sqlalchemy import SQLAlchemy
 
 # Load environment variables
 load_dotenv()
 
 # Initialize Flask app
 app = Flask(__name__)
+app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'postgresql://recipes_user:recipes_password@postgres:5432/recipes_db')
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+# Initialize Flask extensions
+db = SQLAlchemy(app)
+Migrate(app, db)
 
 # Configure CORS to allow requests from the frontend container
 CORS(app, origins=["http://localhost:3000", "http://backend:3000", "http://frontend:3000"])
 
-# Database configuration
-DATABASE_URL = os.getenv('DATABASE_URL', 'postgresql://recipes_user:recipes_password@localhost:5432/recipes_db')
-
-# Create database engine and session
-engine = create_engine(DATABASE_URL)
-Session = sessionmaker(bind=engine)
-Base = declarative_base()
-
-# Create tables
-def init_db():
-    """Initialize database tables"""
-    Base.metadata.create_all(bind=engine)
-    print("Database tables created successfully")
-
 # Models
-from models import Recipe, Ingredient, Category
+class Category(db.Model):
+    __tablename__ = 'categories'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False, unique=True)
+    created_at = db.Column(db.DateTime, default=db.func.now())
+    
+    def to_dict(self):
+        return {'id': self.id, 'name': self.name}
+
+
+class Recipe(db.Model):
+    __tablename__ = 'recipes'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(200), nullable=False)
+    description = db.Column(db.Text, nullable=True)
+    category_id = db.Column(db.Integer, db.ForeignKey('categories.id'), nullable=False)
+    instructions = db.Column(db.Text, nullable=True)
+    prep_time_minutes = db.Column(db.Integer, default=0)
+    cook_time_minutes = db.Column(db.Integer, default=0)
+    servings = db.Column(db.Integer, default=1)
+    created_at = db.Column(db.DateTime, default=db.func.now())
+    
+    # Relationship to category
+    category = db.relationship("Category", backref="recipes")
+    
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'description': self.description,
+            'category_id': self.category_id,
+            'instructions': self.instructions,
+            'prep_time_minutes': self.prep_time_minutes,
+            'cook_time_minutes': self.cook_time_minutes,
+            'servings': self.servings,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+
+
+class Ingredient(db.Model):
+    __tablename__ = 'ingredients'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    quantity = db.Column(db.String(50), nullable=False)
+    unit = db.Column(db.String(50), nullable=True)
+    recipe_id = db.Column(db.Integer, db.ForeignKey('recipes.id'), nullable=False)
+    
+    # Relationship to recipe
+    recipe = db.relationship("Recipe", backref="ingredients")
+    
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'quantity': self.quantity,
+            'unit': self.unit,
+            'recipe_id': self.recipe_id
+        }
+
 
 # Routes
 
@@ -47,85 +99,46 @@ def health_check():
 @app.route('/api/recipes', methods=['GET'])
 def get_recipes():
     """Get all recipes"""
-    session = Session()
-    recipes = session.query(Recipe).all()
-    session.close()
+    recipes = Recipe.query.all()
     
-    return jsonify([{
-        'id': r.id,
-        'name': r.name,
-        'description': r.description,
-        'category_id': r.category_id,
-        'instructions': r.instructions,
-        'prep_time_minutes': r.prep_time_minutes,
-        'cook_time_minutes': r.cook_time_minutes,
-        'servings': r.servings
-    } for r in recipes]), 200
+    return jsonify([r.to_dict() for r in recipes]), 200
 
 @app.route('/api/recipes/<int:recipe_id>', methods=['GET'])
 def get_recipe(recipe_id):
     """Get a specific recipe"""
-    session = Session()
-    recipe = session.query(Recipe).filter_by(id=recipe_id).first()
-    session.close()
+    recipe = Recipe.query.get(recipe_id)
     
     if not recipe:
         return jsonify({'error': 'Recipe not found'}), 404
     
-    return jsonify({
-        'id': recipe.id,
-        'name': recipe.name,
-        'description': recipe.description,
-        'category_id': recipe.category_id,
-        'instructions': recipe.instructions,
-        'prep_time_minutes': recipe.prep_time_minutes,
-        'cook_time_minutes': recipe.cook_time_minutes,
-        'servings': recipe.servings
-    }), 200
+    return jsonify(recipe.to_dict()), 200
 
 @app.route('/api/recipes', methods=['POST'])
 def create_recipe():
     """Create a new recipe"""
-    session = Session()
     data = request.get_json()
     
-    try:
-        new_recipe = Recipe(
-            name=data['name'],
-            description=data.get('description', ''),
-            category_id=data.get('category_id', 1),
-            instructions=data.get('instructions', ''),
-            prep_time_minutes=data.get('prep_time_minutes', 0),
-            cook_time_minutes=data.get('cook_time_minutes', 0),
-            servings=data.get('servings', 1)
-        )
-        
-        session.add(new_recipe)
-        session.commit()
-        session.flush()
-        
-        return jsonify({
-            'id': new_recipe.id,
-            'name': new_recipe.name,
-            'description': new_recipe.description,
-            'category_id': new_recipe.category_id,
-            'instructions': new_recipe.instructions,
-            'prep_time_minutes': new_recipe.prep_time_minutes,
-            'cook_time_minutes': new_recipe.cook_time_minutes,
-            'servings': new_recipe.servings
-        }), 201
-    except Exception as e:
-        session.rollback()
-        return jsonify({'error': str(e)}), 500
+    new_recipe = Recipe(
+        name=data['name'],
+        description=data.get('description', ''),
+        category_id=data.get('category_id', 1),
+        instructions=data.get('instructions', ''),
+        prep_time_minutes=data.get('prep_time_minutes', 0),
+        cook_time_minutes=data.get('cook_time_minutes', 0),
+        servings=data.get('servings', 1)
+    )
+    
+    db.session.add(new_recipe)
+    db.session.commit()
+    
+    return jsonify(new_recipe.to_dict()), 201
 
 @app.route('/api/recipes/<int:recipe_id>', methods=['PUT'])
 def update_recipe(recipe_id):
     """Update an existing recipe"""
-    session = Session()
-    recipe = session.query(Recipe).filter_by(id=recipe_id).first()
+    recipe = Recipe.query.get(recipe_id)
     
     if not recipe:
-        session.close()
         return jsonify({'error': 'Recipe not found'}), 404
     
     data = request.get_json()
@@ -138,76 +151,52 @@ def update_recipe(recipe_id):
     recipe.cook_time_minutes = data.get('cook_time_minutes', recipe.cook_time_minutes)
     recipe.servings = data.get('servings', recipe.servings)
     
-    session.commit()
-    session.close()
+    db.session.commit()
     
-    return get_recipe(recipe_id)
+    return jsonify(recipe.to_dict()), 200
 
 @app.route('/api/recipes/<int:recipe_id>', methods=['DELETE'])
 def delete_recipe(recipe_id):
     """Delete a recipe"""
-    session = Session()
-    recipe = session.query(Recipe).filter_by(id=recipe_id).first()
+    recipe = Recipe.query.get(recipe_id)
     
     if not recipe:
-        session.close()
         return jsonify({'error': 'Recipe not found'}), 404
     
-    session.delete(recipe)
-    session.commit()
-    session.close()
+    db.session.delete(recipe)
+    db.session.commit()
     
     return jsonify({'message': 'Recipe deleted successfully'}), 200
 
 @app.route('/api/categories', methods=['GET'])
 def get_categories():
     """Get all categories"""
-    session = Session()
-    categories = session.query(Category).all()
-    session.close()
+    categories = Category.query.all()
     
-    return jsonify([{
-        'id': c.id,
-        'name': c.name
-    } for c in categories]), 200
+    return jsonify([c.to_dict() for c in categories]), 200
 
 @app.route('/api/categories', methods=['POST'])
 def create_category():
     """Create a new category"""
-    session = Session()
     data = request.get_json()
     
-    try:
-        new_category = Category(name=data['name'])
-        session.add(new_category)
-        session.commit()
-        session.flush()
-        
-        return jsonify({
-            'id': new_category.id,
-            'name': new_category.name
-        }), 201
-    except Exception as e:
-        session.rollback()
-        return jsonify({'error': str(e)}), 500
+    new_category = Category(name=data['name'])
+    db.session.add(new_category)
+    db.session.commit()
+    
+    return jsonify(new_category.to_dict()), 201
 
 @app.route('/api/ingredients', methods=['GET'])
 def get_ingredients():
     """Get all ingredients"""
-    session = Session()
-    ingredients = session.query(Ingredient).all()
-    session.close()
+    ingredients = Ingredient.query.all()
     
-    return jsonify([{
-        'id': i.id,
-        'name': i.name,
-        'quantity': i.quantity,
-        'unit': i.unit,
-        'recipe_id': i.recipe_id
-    } for i in ingredients]), 200
+    return jsonify([i.to_dict() for i in ingredients]), 200
 
-# Initialize database on startup
-init_db()
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    # Create database tables on startup
+    with app.app_context():
+        db.create_all()
+    
+    app.run(debug=False, host='0.0.0.0', port=5000)

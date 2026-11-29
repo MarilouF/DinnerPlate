@@ -1,0 +1,11 @@
+[
+    {"name": "Butter", "quantity": "1", "unit": "cup", "recipe_id": 1},
+    {"name": "White Sugar", "quantity": "1/2", "unit": "cup", "recipe_id": 1},
+    {"name": "Brown Sugar", "quantity": "1/2", "unit": "cup", "recipe_id": 1},
+    {"name": "Eggs", "quantity": "2", "unit": "pieces", "recipe_id": 1},
+    {"name": "Vanilla Extract", "quantity": "2", "unit": "tsp", "recipe_id": 1},
+    {"name": "All-Purpose Flour", "quantity": "2 1/4", "unit": "cups", "recipe_id": 1},
+    {"name": "Baking Soda", "quantity": "1", "unit": "tsp", "recipe_id": 1},
+    {"name": "Salt", "quantity": "1", "unit": "tsp", "recipe_id": 1},
+    {"name": "Chocolate Chips", "quantity": "2", "unit": "cups", "recipe_id": 1}
+]

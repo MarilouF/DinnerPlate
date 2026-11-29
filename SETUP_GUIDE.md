@@ -46,20 +46,25 @@ pip install -r requirements.txt
 
 > **Note**: The project requires **Python 3.12** for compatibility with SQLAlchemy 2.0.23.
 
-4. Configure environment variables (optional, defaults work for Docker):
+4. Configure environment variables:
 ```bash
-# Copy and edit the .env file
-cp .env .env.local
-# Edit .env.local with your database credentials if using local PostgreSQL
+# For Docker (default):
+cp .env.example .env
+# Use the .env.example settings for Docker
+
+# For local PostgreSQL:
+cp .env.example .env.local
+# Edit .env.local with your local PostgreSQL credentials
+# Change DATABASE_URL to: postgresql://recipes_user:recipes_password@localhost:5433/recipes_db
 ```
 
 5. Initialize the database:
 ```bash
 # Using Python
-python -c "from app import app, init_db; init_db()"
+python -c "from app import app; app.app_context().exit" && python -c "from app import db, app; with app.app_context(): db.create_all()"
 
 # Or manually with psql (if running PostgreSQL locally on port 5433)
-psql postgresql://recipes_user:recipes_password@localhost:5433/recipes_db -f init_db.sql
+psql postgresql://recipes_user:recipes_password@localhost:5433/recipes_db
 ```
 
 6. Run the backend:
@@ -150,7 +155,8 @@ docker compose up frontend -d
 ### Database connection errors
 - Verify PostgreSQL is accessible
 - Check database user and password
-- Ensure database exists: `psql postgresql://recipes_user:recipes_password@localhost:5432/`
+- Ensure database exists: `psql postgresql://recipes_user:recipes_password@localhost:5433/`
+- For local development, make sure `.env.local` is configured with the correct DATABASE_URL
 
 ## Adding New Features
 

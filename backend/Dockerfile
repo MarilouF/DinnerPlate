@@ -2,16 +2,21 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# Install PostgreSQL client libraries
+# Install system dependencies
 RUN apt-get update && apt-get install -y \
-    libpq-dev \
+    postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 
+# Install Python dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Copy application files
 COPY . .
 
-EXPOSE 5000
+# Copy entrypoint script
+COPY docker-entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
 
-CMD ["python", "app.py"]
+# Use custom entrypoint
+ENTRYPOINT ["/app/entrypoint.sh"]
