@@ -34,6 +34,13 @@ print('Tables created successfully')
 echo "Verifying tables..."
 psql postgresql://recipes_user:recipes_password@postgres:5432/recipes_db -c "\dt" 2>/dev/null || echo "Could not verify tables"
 
-# Run the application (no debug mode in container)
-echo "Starting Flask application..."
-exec python -c "from app import app; app.run(host='0.0.0.0', port=5000, debug=False)"
+# Run the application with Gunicorn (production WSGI server)
+echo "Starting Flask application with Gunicorn..."
+exec gunicorn \
+    --bind 0.0.0.0:5000 \
+    --workers 2 \
+    --timeout 120 \
+    --graceful-timeout 30 \
+    --access-logfile - \
+    --error-logfile - \
+    app:app

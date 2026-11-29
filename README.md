@@ -40,6 +40,12 @@ docker compose exec backend python seeds/seed_database.py
 # Backend API: http://localhost:5000
 ```
 
+## Troubleshooting
+
+- **Backend won't start**: Check PostgreSQL with `docker compose ps postgres`, verify database credentials in `.env`, check logs with `docker compose logs backend`
+- **Frontend won't connect to backend**: Ensure backend is running before starting frontend, check CORS configuration, verify `API_URL` (defaults to `http://localhost:5000/api`; docker-compose sets it to `http://backend:5000/api` for the frontend container)
+- **Database connection errors**: Verify PostgreSQL is accessible, check database user and password, ensure database exists
+
 ## Deployment Addresses
 
 | Service | URL | Port |

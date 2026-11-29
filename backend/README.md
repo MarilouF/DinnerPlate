@@ -92,6 +92,12 @@ python seeds/seed_database.py
 - Image files are stored in the `backend/images/` directory
 - CORS is configured to allow requests from frontend containers and localhost:3000
 
+## Troubleshooting
+
+- Check PostgreSQL status: `docker compose ps postgres`
+- View backend logs: `docker compose logs backend`
+- Verify database credentials in `.env`
+
 ## Todo
 
 [ ] Backend docker container super slow to stop
