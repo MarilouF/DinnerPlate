@@ -1,16 +1,31 @@
+"use client";
+
+import { cn } from "cn";
+import { useSwipeSteps } from "./useSwipeSteps";
+
 type StepCarouselProps = {
   step: number;
+  onStepChange: (step: number) => void;
   children: React.ReactNode[];
 };
 
 // Steps sit side by side; the track slides so only the active one is visible.
 // Off-screen steps are inert so keyboard focus can't reach hidden fields.
-export const StepCarousel = ({ step, children }: StepCarouselProps) => {
+export const StepCarousel = ({ step, onStepChange, children }: StepCarouselProps) => {
+  const { dragOffset, isDragging, handlers } = useSwipeSteps({
+    step,
+    stepCount: children.length,
+    onStepChange,
+  });
+
   return (
-    <div className="flex-1 overflow-hidden">
+    <div className="flex-1 overflow-hidden [touch-action:pan-y]" {...handlers}>
       <div
-        className="flex h-full transition-transform duration-300 ease-out motion-reduce:transition-none"
-        style={{ transform: `translateX(-${step * 100}%)` }}
+        className={cn(
+          "flex h-full transition-transform duration-300 ease-out motion-reduce:transition-none",
+          isDragging && "transition-none",
+        )}
+        style={{ transform: `translateX(calc(${-step * 100}% + ${dragOffset}px))` }}
       >
         {children.map((child, index) => (
           <section

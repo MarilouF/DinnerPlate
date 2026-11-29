@@ -41,7 +41,7 @@ export const NewRecipeForm = () => {
       className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-2 p-4"
     >
       <RecipeFormTopBar pending={pending} />
-      <StepCarousel step={step}>
+      <StepCarousel step={step} onStepChange={setStep}>
         {[
           <GeneralStep
             key="general"
