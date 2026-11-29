@@ -2,8 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { removeRecipe } from "../../lib/recipesApi";
-import type { AddToKeepState, DeleteRecipeState } from "../../types/recipe";
+import { saveRecipe } from "../../lib/recipeDraft";
+import { removeRecipe, updateRecipe as putRecipe } from "../../lib/recipesApi";
+import type {
+  AddToKeepState,
+  CreateRecipeState,
+  DeleteRecipeState,
+  RecipeDraft,
+} from "../../types/recipe";
 import { apiFetch, isNotFound } from "../../lib/apiFetch";
 
 export async function deleteRecipe(
@@ -17,8 +23,21 @@ export async function deleteRecipe(
     return { status: "error", message: "Couldn't delete the recipe" };
   }
   // redirect() throws, so it stays outside the try.
-  revalidatePath("/catalog");
+  revalidatePath("/catalog", "layout");
   redirect("/catalog");
+}
+
+export async function updateRecipe(
+  id: string,
+  _prev: CreateRecipeState,
+  draft: RecipeDraft,
+): Promise<CreateRecipeState> {
+  const result = await saveRecipe(draft, (recipe) => putRecipe(id, recipe));
+  if (!("id" in result)) return result;
+
+  // redirect() throws, so it runs only after saving succeeded.
+  revalidatePath("/catalog", "layout");
+  redirect(`/catalog/${encodeURIComponent(result.id)}`);
 }
 
 type KeepResult = { added: string[]; incremented: string[] };

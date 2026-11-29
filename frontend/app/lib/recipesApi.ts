@@ -22,6 +22,14 @@ export const createRecipe = (recipe: NewRecipe): Promise<Recipe> =>
     body: JSON.stringify(recipe),
   });
 
+/** Replaces a recipe's fields; its id stays the same even if the name changes. */
+export const updateRecipe = (id: string, recipe: NewRecipe): Promise<Recipe> =>
+  apiFetch<Recipe>(`/recipes/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(recipe),
+  });
+
 /** Deletes a recipe. Already gone (404) counts as success. */
 export const removeRecipe = async (id: string): Promise<void> => {
   try {

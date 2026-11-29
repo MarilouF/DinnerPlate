@@ -125,22 +125,28 @@ def create_recipe():
 
 @app.route('/api/recipes/<recipe_id>', methods=['PUT'])
 def update_recipe(recipe_id):
-    """Update an existing recipe"""
+    """Replace a recipe's fields. The id never changes, even when the name does."""
     recipe = db.session.get(Recipe, recipe_id)
-
     if not recipe:
         return jsonify({'error': 'Recipe not found'}), 404
 
-    data = request.get_json()
+    values, errors = validate_recipe_payload(request.get_json(silent=True))
+    if errors:
+        return jsonify({'error': 'Invalid recipe', 'fields': errors}), 400
 
-    recipe.name = data.get('name', recipe.name)
-    recipe.instructions = data.get('instructions', recipe.instructions)
-    recipe.staple_ingredients = data.get('stapleIngredients', recipe.staple_ingredients)
-    recipe.required_ingredients = data.get('requiredIngredients', recipe.required_ingredients)
-    recipe.effort = data.get('effort', recipe.effort)
-    recipe.duration = data.get('duration', recipe.duration)
-    recipe.type = data.get('type', recipe.type)
+    conflict = Recipe.query.filter(
+        func.lower(Recipe.name) == values['name'].lower(),
+        Recipe.id != recipe_id,
+    ).first()
+    if conflict:
+        return jsonify({
+            'error': 'A recipe with this name already exists.',
+            'fields': {'name': 'A recipe with this name already exists.'},
+        }), 409
 
+    values.pop('id')
+    for column, value in values.items():
+        setattr(recipe, column, value)
     db.session.commit()
 
     return jsonify(recipe.to_dict()), 200

@@ -12,8 +12,10 @@ const EMPTY_DRAFT: RecipeDraft = {
   instructions: "",
 };
 
-export const useRecipeDraft = () => {
-  const [draft, setDraft] = useState<RecipeDraft>(EMPTY_DRAFT);
+export const useRecipeDraft = (initialDraft: RecipeDraft = EMPTY_DRAFT) => {
+  const [draft, setDraft] = useState<RecipeDraft>(initialDraft);
+
+  const reset = () => setDraft(initialDraft);
 
   const setField = <K extends keyof RecipeDraft>(key: K, value: RecipeDraft[K]) =>
     setDraft((prev) => ({ ...prev, [key]: value }));
@@ -47,7 +49,7 @@ export const useRecipeDraft = () => {
       ),
     }));
 
-  return { draft, setField, addIngredient, removeIngredient, setStaple };
+  return { draft, setField, addIngredient, removeIngredient, setStaple, reset };
 };
 
 export type RecipeDraftControls = ReturnType<typeof useRecipeDraft>;

@@ -1,5 +1,6 @@
-import { NewRecipeForm } from "../../components/NewRecipe/NewRecipeForm";
+import { RecipeForm } from "../../components/RecipeForm/RecipeForm";
+import { createRecipe } from "./actions";
 
 export default function NewRecipePage() {
-  return <NewRecipeForm />;
+  return <RecipeForm action={createRecipe} />;
 }

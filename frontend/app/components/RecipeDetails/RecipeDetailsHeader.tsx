@@ -1,5 +1,6 @@
 import { RecipeBackLink } from "./RecipeBackLink";
 import { DeleteRecipeButton } from "./DeleteRecipeButton";
+import { EditRecipeLink } from "./EditRecipeLink";
 
 type RecipeDetailsHeaderProps = {
   recipeId: string;
@@ -13,7 +14,10 @@ export const RecipeDetailsHeader = ({ recipeId, name }: RecipeDetailsHeaderProps
         <RecipeBackLink />
         <h1 className="text-3xl">{name}</h1>
       </div>
-      <DeleteRecipeButton recipeId={recipeId} />
+      <div className="flex shrink-0 items-center gap-1">
+        <EditRecipeLink recipeId={recipeId} />
+        <DeleteRecipeButton recipeId={recipeId} />
+      </div>
     </div>
   );
 };
