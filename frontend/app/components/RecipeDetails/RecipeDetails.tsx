@@ -1,0 +1,35 @@
+import { notFound } from "next/navigation";
+import { fetchRecipe } from "../../lib/fetchRecipes";
+import { RecipeDetailsHeader } from "./RecipeDetailsHeader";
+import { RecipeDetailsImage } from "./RecipeDetailsImage";
+import { RecipeIngredients } from "./RecipeIngredients";
+import { RecipeInstructions } from "./RecipeInstructions";
+
+type RecipeDetailsProps = {
+  params: PageProps<"/catalog/[id]">["params"];
+};
+
+export const RecipeDetails = async ({ params }: RecipeDetailsProps) => {
+  const { id } = await params;
+  const recipe = await fetchRecipe(id);
+  if (!recipe) notFound();
+
+  return (
+    <RecipeDetailsLayout>
+      <RecipeDetailsHeader name={recipe.name} />
+      <RecipeDetailsImage recipe={recipe} />
+      <RecipeIngredients
+        ingredients={[...recipe.requiredIngredients, ...recipe.stapleIngredients]}
+      />
+      <RecipeInstructions instructions={recipe.instructions} />
+    </RecipeDetailsLayout>
+  );
+};
+
+export const RecipeDetailsLayout = ({ children }: { children: React.ReactNode }) => {
+  return (
+    <div className="w-full max-w-md mx-auto py-4 px-2 flex flex-col gap-2">
+      {children}
+    </div>
+  );
+};

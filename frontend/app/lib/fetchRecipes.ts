@@ -18,6 +18,11 @@ export const fetchRecipes = async (): Promise<Recipe[]> => {
   return SEED_RECIPES;
 };
 
+// TODO: Fetch
+export const fetchRecipe = async (id: string): Promise<Recipe | undefined> => {
+  return SEED_RECIPES.find((recipe) => recipe.id === id);
+};
+
 const SEED_RECIPES: Recipe[] = [
   {
     id: "mashed-potato",

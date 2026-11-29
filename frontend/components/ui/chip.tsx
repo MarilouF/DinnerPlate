@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
 const chipVariants = cva(
-  "inline-flex w-fit h-fit flex-row items-center gap-2 rounded-md px-2 py-1 text-sm font-medium whitespace-nowrap",
+  "inline-flex w-fit h-fit flex-row items-center gap-2 rounded-full px-2 py-1 text-sm font-medium whitespace-nowrap",
   {
     variants: {
       variant: {
