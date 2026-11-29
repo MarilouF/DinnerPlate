@@ -50,11 +50,11 @@ const RecipeChips = ({ className, recipe }: RecipeChipProps) => {
     <div className={cn("flex gap-1 h-fit", className)}>
       <Chip variant="success">
         <ChefHat className="h-4 w-4" />
-        <p>{recipe.prep_time_minutes}m</p>
+        <p>{recipe.prepTimeMinutes}m</p>
       </Chip>
       <Chip variant="success">
         <CookingPot className="h-4 w-4" />
-        <p>{recipe.cook_time_minutes}m</p>
+        <p>{recipe.cookTimeMinutes}m</p>
       </Chip>
     </div>
   );

@@ -1,39 +1,65 @@
+export const Effort = {
+  easy: "Easy",
+  involved: "Involved",
+  demanding: "Demanding",
+} as const;
+
+type Effort = (typeof Effort)[keyof typeof Effort];
+
+export const Duration = {
+  quick: "Quick",
+  timely: "Timely",
+  slowCooker: "Slow Cooker",
+} as const;
+
+type Duration = (typeof Duration)[keyof typeof Duration];
+
+export const RecipeType = {
+  mainMeal: "Main Meal",
+  sideDish: "Side Dish",
+  dessert: "Dessert",
+} as const;
+
+type RecipeType = (typeof RecipeType)[keyof typeof RecipeType];
+
 export type Recipe = {
-  id?: number;
+  id: string;
   name: string;
-  description: string;
-  category_id: number;
   instructions: string;
-  prep_time_minutes: number;
-  cook_time_minutes: number;
-  servings: number;
-}
+  stapleIngredients: string[];
+  requiredIngredients: string[];
+  prepTimeMinutes: number;
+  cookTimeMinutes: number;
+  effort: Effort;
+  duration: Duration;
+  type: RecipeType;
+};
 
 export type Category = {
   id: number;
   name: string;
-}
+};
 
 export type Ingredient = {
   id: number;
   quantity: string;
   unit: string;
   name: string;
-}
+};
 
 export type RecipeFormProps = {
   onSubmit?: (recipe: Recipe) => Promise<any>;
   existingRecipe?: Recipe | null;
-}
+};
 
 export type RecipeListProps = {
   recipes: Recipe[];
   onEdit: (recipe: Recipe) => Promise<void>;
-  onDelete: (id: number) => Promise<void>;
-}
+  onDelete: (id: string) => Promise<void>;
+};
 
 export type RecipeDetailProps = {
   recipe: Recipe;
   ingredients: Ingredient[];
-  onEdit: (id: number) => Promise<void>;
-}
+  onEdit: (id: string) => Promise<void>;
+};

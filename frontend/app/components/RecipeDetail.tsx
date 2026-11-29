@@ -8,7 +8,7 @@ import type { Recipe, Ingredient } from '../types/recipe';
 interface RecipeDetailProps {
   recipe: Recipe;
   ingredients: Ingredient[];
-  onEdit: (id: number) => void;
+  onEdit: (id: string) => void;
 }
 
 function RecipeDetail({ recipe, ingredients, onEdit }: RecipeDetailProps) {
