@@ -4,13 +4,16 @@ Flask API for managing recipes with PostgreSQL
 """
 
 import os
-from flask import Flask, jsonify, request, Response
+from pathlib import Path
+import uuid
+from flask import Flask, jsonify, request, Response, send_file
 from flask_cors import CORS
 from flask_migrate import Migrate
 from dotenv import load_dotenv
 from flask_sqlalchemy import SQLAlchemy
 from typing import List, Dict, Any, Optional
 from api_types import EffortOptions, DurationOptions, RecipeTypeOptions, Recipe
+from werkzeug.utils import secure_filename
 import keep_service
 from recipe_payload import validate_recipe_payload
 from sqlalchemy import func
@@ -33,6 +36,29 @@ Migrate(app, db)
 
 # Configure CORS to allow requests from the frontend container
 CORS(app, origins=["http://localhost:3000", "http://backend:3000", "http://frontend:3000"])
+
+# Configure file uploads
+ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"}
+APP_DIR = Path(__file__).resolve().parent
+UPLOAD_FOLDER = APP_DIR.parent / "images"
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16MB max file size
+
+
+def allowed_file(filename):
+    """Check if the file extension is allowed."""
+    return Path(filename).suffix in ALLOWED_EXTENSIONS
+
+
+def get_image_path(image_id: str) -> Path | None:
+    """Get the full path for an image by its ID."""
+    matches = [
+        UPLOAD_FOLDER / f"{image_id}{ext}"
+        for ext in ALLOWED_EXTENSIONS
+        if (UPLOAD_FOLDER / f"{image_id}{ext}").exists()
+    ]
+    return matches[0] if len(matches) > 0 else None
 
 
 class Recipe(db.Model):
@@ -183,6 +209,71 @@ def add_recipe_ingredients_to_keep(recipe_id):
         return jsonify({'error': 'Failed to update Google Keep'}), 502
 
     return jsonify(result), 200
+
+
+@app.route('/api/images', methods=['GET'])
+def get_images():
+    """Get list of all images"""
+    upload_dir = Path(UPLOAD_FOLDER)
+    images = []
+    for file in upload_dir.iterdir():
+        if file.suffix in ALLOWED_EXTENSIONS:
+            images.append(file.name)
+    return jsonify(images), 200
+
+
+@app.route('/api/images/<image_id>', methods=['GET'])
+def get_image(image_id):
+    """Get a specific image"""
+    image_path = get_image_path(image_id)
+    if not (image_path and image_path.exists()):
+        return jsonify({'error': 'Image not found'}), 404
+    
+    return send_file(image_path, mimetype=f'image/{image_path.suffix}')
+
+
+@app.route('/api/images', methods=['POST'])
+def upload_image():
+    """Upload a new image"""
+    if 'image' not in request.files:
+        return jsonify({'error': 'No image file provided'}), 400
+    
+    file = request.files['image']
+    filename = file.filename
+    print(f"filename: {filename}")
+    
+    if filename == '':
+        return jsonify({'error': 'No file selected'}), 400
+    
+    if file and allowed_file(filename):
+        # Generate a unique filename
+        print("file allowed")
+        filename_secure = secure_filename(filename)
+        unique_filename = f"{uuid.uuid4().hex}_{filename_secure}"
+        unique_path = Path(unique_filename)
+        
+        filepath = UPLOAD_FOLDER / unique_path
+        file.save(filepath)
+        
+        return jsonify({
+            'id': unique_path.stem,
+            'filename': unique_path.name,
+            'url': f'/api/images/{unique_path.stem}'
+        }), 201
+    else:
+        print("file not allowed")
+        return jsonify({'error': f'File type not allowed. Allowed: {", ".join(ALLOWED_EXTENSIONS)}'}), 400
+
+
+@app.route('/api/images/<image_id>', methods=['DELETE'])
+def delete_image(image_id):
+    """Delete an image"""
+    image_path = get_image_path(image_id)
+    if not (image_path and image_path.exists()):
+        return jsonify({'error': 'Image not found'}), 404
+    
+    os.remove(image_path)
+    return jsonify({'message': 'Image deleted successfully'}), 200
 
 
 if __name__ == '__main__':
