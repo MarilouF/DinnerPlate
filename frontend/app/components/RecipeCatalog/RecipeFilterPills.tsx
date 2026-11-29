@@ -2,11 +2,12 @@
 
 import {
   EMPTY_FILTERS,
-  QUICK_FILTERS,
+  getFilterPills,
   isFilterActive,
   parseFilters,
   toggleFilterValue,
   writeFilters,
+  type FilterPillItem,
   type RecipeFilters,
 } from "../../lib/recipeFilters";
 import { FilterPill } from "./FilterPill";
@@ -18,24 +19,27 @@ const FilterPillRow = ({
   disabled,
 }: {
   filters: RecipeFilters;
-  onToggle?: (index: number) => void;
+  onToggle?: (item: FilterPillItem) => void;
   disabled?: boolean;
 }) => (
-  <div className="flex flex-wrap gap-2" role="group" aria-label="Quick filters">
-    {QUICK_FILTERS.map((filter, index) => (
+  <div className="flex flex-wrap gap-2" role="group" aria-label="Filters">
+    {getFilterPills(filters).map((item) => (
       <FilterPill
-        key={`${filter.key}:${filter.value}`}
-        selected={isFilterActive(filters, filter)}
+        key={`${item.key}:${item.value}`}
+        selected={isFilterActive(filters, item.key, item.value)}
         disabled={disabled}
-        onClick={() => onToggle?.(index)}
+        onClick={() => onToggle?.(item)}
       >
-        {filter.label}
+        {item.value}
       </FilterPill>
     ))}
   </div>
 );
 
-/** Quick filter pills; the selection lives in the URL alongside the search query. */
+/**
+ * Quick presets plus every other applied filter, each removable in one tap.
+ * The selection lives in the URL alongside the search query.
+ */
 export const RecipeFilterPills = () => {
   const { searchParams, updateParams } = useCatalogParams();
   const filters = parseFilters(searchParams);
@@ -43,14 +47,14 @@ export const RecipeFilterPills = () => {
   return (
     <FilterPillRow
       filters={filters}
-      onToggle={(index) =>
+      onToggle={(item) =>
         updateParams((params) =>
-          writeFilters(params, toggleFilterValue(parseFilters(params), QUICK_FILTERS[index])),
+          writeFilters(params, toggleFilterValue(parseFilters(params), item.key, item.value)),
         )
       }
     />
   );
 };
 
-/** Same pills, unselected and inert, while the URL params load. */
+/** The presets, unselected and inert, while the URL params load. */
 export const RecipeFilterPillsFallback = () => <FilterPillRow filters={EMPTY_FILTERS} disabled />;

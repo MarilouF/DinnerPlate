@@ -7,6 +7,8 @@ import {
   RecipeFilterPillsFallback,
 } from "../components/RecipeCatalog/RecipeFilterPills";
 import { RecipeSearch } from "../components/RecipeCatalog/RecipeSearch";
+import { FilterSheet } from "../components/RecipeCatalog/filters/FilterSheet";
+import { FilterSheetTriggerFallback } from "../components/RecipeCatalog/filters/FilterSheetTrigger";
 import { RecipeSearchInput } from "../components/RecipeCatalog/RecipeSearchInput";
 
 export default function CatalogPage(props: PageProps<"/catalog">) {
@@ -17,12 +19,18 @@ export default function CatalogPage(props: PageProps<"/catalog">) {
           <Suspense
             fallback={
               <>
-                <RecipeSearchInput disabled />
+                <div className="flex items-center gap-2">
+                  <RecipeSearchInput disabled />
+                  <FilterSheetTriggerFallback />
+                </div>
                 <RecipeFilterPillsFallback />
               </>
             }
           >
-            <RecipeSearch />
+            <div className="flex items-center gap-2">
+              <RecipeSearch />
+              <FilterSheet />
+            </div>
             <RecipeFilterPills />
           </Suspense>
         </div>
