@@ -2,7 +2,6 @@
     {
         "id": "Chocolate Cookies",
         "name": "Classic Chocolate Chip Cookies",
-        "category_id": 1,
         "instructions": "1. Preheat oven to 375°F (190°C).\n2. In a medium bowl, mix butter and sugar until fluffy.\n3. Add eggs one at a time, mixing well after each.\n4. In another bowl, whisk together flour, baking soda, and salt.\n5. Gradually add dry ingredients to wet ingredients.\n6. Stir in chocolate chips.\n7. Drop rounded tablespoons of dough onto ungreased baking sheets.\n8. Bake for 9-11 minutes or until golden brown.\n9. Cool on baking sheet for 2 minutes, then remove to wire rack to cool completely.",
         "stapleIngredients": [
             "Chocolate Chips",
@@ -25,7 +24,6 @@
     {
         "id": "thai-green-curry",
         "name": "Thai Green Curry",
-        "category_id": 2,
         "instructions": "Cut the chicken into bite-sized pieces and slice the pepper.\nFry the curry paste in oil for a minute until fragrant.\nAdd the chicken and cook until sealed.\nPour in the coconut milk and simmer for 10 minutes.\nAdd the pepper and bamboo shoots and cook until just tender.\nSeason with fish sauce and sugar, then stir in the basil.\nServe over jasmine rice.",
         "stapleIngredients": [
             "vegetable oil",
@@ -50,7 +48,6 @@
     {
         "id": "slow-cooker-pulled-pork",
         "name": "Slow Cooker Pulled Pork",
-        "category_id": 2,
         "instructions": "Mix the sugar, paprika, salt and pepper and rub it all over the pork.\nSlice the onion into the slow cooker and set the pork on top.\nPour over the vinegar and half the barbecue sauce.\nCook on low for 8 hours until falling apart.\nShred the pork with two forks and stir in the remaining sauce.\nPile onto buns and top with coleslaw.",
         "stapleIngredients": [
             "brown sugar",
@@ -75,7 +72,6 @@
     {
         "id": "beef-bourguignon",
         "name": "Beef Bourguignon",
-        "category_id": 2,
         "instructions": "Pat the beef dry, season and toss in flour.\nBrown the lardons, then sear the beef in batches.\nSoften the carrots and garlic in the same pot.\nReturn the meat, add wine, stock, thyme and bay leaves.\nCover and cook on low for 4 hours.\nBrown the onions and mushrooms in butter and add for the last 30 minutes.\nSkim the fat and adjust the seasoning before serving.",
         "stapleIngredients": [
             "flour",
@@ -105,7 +101,6 @@
     {
         "id": "spaghetti-aglio-e-olio",
         "name": "Spaghetti Aglio e Olio",
-        "category_id": 2,
         "instructions": "Cook the spaghetti in well-salted water.\nGently fry thinly sliced garlic and chili flakes in plenty of olive oil.\nToss the drained pasta in the oil with a splash of pasta water.\nFinish with parsley and grated parmesan.",
         "stapleIngredients": [
             "olive oil",
@@ -127,7 +122,6 @@
     {
         "id": "shakshuka",
         "name": "Shakshuka",
-        "category_id": 6,
         "instructions": "Soften the onion and pepper in olive oil.\nAdd garlic, cumin and paprika and cook for a minute.\nPour in the tomatoes and simmer until thickened.\nMake wells and crack in the eggs.\nCover and cook until the whites are set.\nCrumble feta over the top and serve with bread.",
         "stapleIngredients": [
             "olive oil",
@@ -153,7 +147,6 @@
     {
         "id": "chicken-tikka-masala",
         "name": "Chicken Tikka Masala",
-        "category_id": 2,
         "instructions": "Marinate the chicken in yogurt, garam masala, turmeric and salt.\nGrill or broil the chicken until charred at the edges.\nCook the onion, garlic and ginger in oil until golden.\nAdd the passata and simmer for 15 minutes.\nBlend the sauce smooth, then stir in the cream and sugar.\nAdd the chicken and simmer for 10 minutes.\nGarnish with cilantro and serve with rice.",
         "stapleIngredients": [
             "vegetable oil",
@@ -182,7 +175,6 @@
     {
         "id": "mushroom-risotto",
         "name": "Mushroom Risotto",
-        "category_id": 6,
         "instructions": "Keep the stock warm in a pan.\nBrown the mushrooms in butter and set aside.\nSoften the shallots in oil and toast the rice for a minute.\nAdd the wine and stir until absorbed.\nAdd stock a ladle at a time, stirring, for about 20 minutes.\nFold in the mushrooms, parmesan and a knob of butter.",
         "stapleIngredients": [
             "olive oil",
@@ -208,7 +200,6 @@
     {
         "id": "beef-wellington",
         "name": "Beef Wellington",
-        "category_id": 2,
         "instructions": "Sear the seasoned beef on all sides and brush with mustard.\nBlitz the mushrooms with thyme and cook until dry.\nLay out prosciutto, spread the mushrooms and roll the beef up tightly.\nChill for 20 minutes.\nWrap in puff pastry and brush with beaten egg.\nBake until the pastry is golden and the center reaches medium-rare.\nRest for 10 minutes before slicing.",
         "stapleIngredients": [
             "olive oil",
@@ -234,7 +225,6 @@
     {
         "id": "black-bean-chili",
         "name": "Black Bean Chili",
-        "category_id": 6,
         "instructions": "Dice the onion, peppers and sweet potato.\nAdd everything except the lime and sour cream to the slow cooker.\nCook on low for 6 hours.\nMash a few beans to thicken.\nFinish with lime juice and serve with sour cream.",
         "stapleIngredients": [
             "olive oil",
@@ -262,7 +252,6 @@
     {
         "id": "slow-cooker-lentil-soup",
         "name": "Slow Cooker Lentil Soup",
-        "category_id": 5,
         "instructions": "Chop the carrots, celery and onion.\nAdd them to the slow cooker with the lentils, stock and spices.\nCook on low for 5 hours.\nStir in the spinach until wilted.\nSeason and finish with lemon juice.",
         "stapleIngredients": [
             "olive oil",
@@ -289,7 +278,6 @@
     {
         "id": "greek-salad",
         "name": "Greek Salad",
-        "category_id": 4,
         "instructions": "Chop the tomatoes, cucumber and pepper into chunks.\nThinly slice the onion.\nToss with the olives, oil, vinegar and oregano.\nTop with a slab of feta.",
         "stapleIngredients": [
             "olive oil",
@@ -314,7 +302,6 @@
     {
         "id": "garlic-roasted-broccoli",
         "name": "Garlic Roasted Broccoli",
-        "category_id": 6,
         "instructions": "Heat the oven to 425°F (220°C).\nToss the florets with oil, sliced garlic, salt and pepper.\nRoast until charred at the edges.\nFinish with lemon zest and parmesan.",
         "stapleIngredients": [
             "olive oil",
@@ -336,7 +323,6 @@
     {
         "id": "bruschetta",
         "name": "Tomato Bruschetta",
-        "category_id": 3,
         "instructions": "Dice the tomatoes and mix with basil, oil, salt and a little balsamic.\nToast slices of baguette until crisp.\nRub each toast with a cut garlic clove.\nSpoon the tomatoes on top just before serving.",
         "stapleIngredients": [
             "olive oil",
@@ -358,7 +344,6 @@
     {
         "id": "pork-dumplings",
         "name": "Homemade Pork Dumplings",
-        "category_id": 3,
         "instructions": "Salt the chopped cabbage and squeeze out the water.\nMix the pork, cabbage, green onions, ginger, garlic, soy and sesame oil.\nFill and pleat each wrapper.\nFry the dumplings until the bottoms are golden.\nAdd a splash of water, cover and steam until cooked through.\nServe with soy and vinegar for dipping.",
         "stapleIngredients": [
             "soy sauce",
@@ -383,7 +368,6 @@
     {
         "id": "dauphinoise-potatoes",
         "name": "Dauphinoise Potatoes",
-        "category_id": 6,
         "instructions": "Heat the oven to 325°F (160°C) and butter a baking dish.\nWarm the cream, milk and garlic with nutmeg.\nSlice the potatoes very thinly.\nLayer the potatoes, pouring cream over each layer.\nTop with gruyere and bake until tender and golden.",
         "stapleIngredients": [
             "butter",
@@ -407,7 +391,6 @@
     {
         "id": "slow-cooker-creamed-corn",
         "name": "Slow Cooker Creamed Corn",
-        "category_id": 6,
         "instructions": "Add the corn, milk, sugar and seasoning to the slow cooker.\nDot the cream cheese and butter over the top.\nCook on low for 4 hours, stirring halfway.\nSprinkle with chives before serving.",
         "stapleIngredients": [
             "butter",
@@ -430,7 +413,6 @@
     {
         "id": "tiramisu",
         "name": "Tiramisu",
-        "category_id": 1,
         "instructions": "Whisk the yolks with sugar until pale, then fold in the mascarpone.\nWhip the whites to soft peaks and fold them in.\nMix the cooled espresso with the marsala.\nDip the ladyfingers briefly and layer with the cream.\nChill for at least 4 hours and dust with cocoa.",
         "stapleIngredients": [
             "sugar",
@@ -452,7 +434,6 @@
     {
         "id": "french-macarons",
         "name": "French Macarons",
-        "category_id": 1,
         "instructions": "Sift the almond flour with the powdered sugar.\nWhip the egg whites with sugar to stiff, glossy peaks.\nFold in the dry mix until the batter flows like lava.\nPipe small rounds and rest until a skin forms.\nBake at 300°F (150°C) until they lift off cleanly.\nFill with vanilla buttercream and mature overnight.",
         "stapleIngredients": [
             "sugar",
@@ -474,7 +455,6 @@
     {
         "id": "slow-cooker-lava-cake",
         "name": "Slow Cooker Chocolate Lava Cake",
-        "category_id": 1,
         "instructions": "Mix the flour, sugar, cocoa, baking powder and salt.\nWhisk in the milk, eggs and melted butter, then spread in the slow cooker.\nScatter chopped chocolate on top and pour over hot water.\nCook on low for 2½ hours without lifting the lid.\nServe warm with ice cream.",
         "stapleIngredients": [
             "flour",
@@ -499,7 +479,6 @@
     {
         "id": "lemon-tart",
         "name": "Lemon Tart",
-        "category_id": 1,
         "instructions": "Make the pastry, line a tart tin and chill.\nBlind bake until pale golden.\nWhisk the eggs, sugar, lemon juice, zest and cream.\nPour into the shell and bake until just set with a slight wobble.\nCool, then dust with powdered sugar.",
         "stapleIngredients": [
             "flour",

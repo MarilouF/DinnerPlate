@@ -19,50 +19,6 @@ def get_duration_value(duration_str: str) -> str:
     return duration_str if duration_str else DurationOptions[0]
 
 
-@dataclass
-class Category:
-    """Category data structure matching frontend Category type."""
-    id: int
-    name: str
-
-    def to_dict(self) -> dict:
-        """Convert to dictionary matching frontend Category type."""
-        return {"id": self.id, "name": self.name}
-
-    @classmethod
-    def from_dict(cls, data: dict) -> "Category":
-        """Create Category from dictionary."""
-        return cls(id=data["id"], name=data["name"])
-
-
-@dataclass
-class Ingredient:
-    """Ingredient data structure matching frontend Ingredient type."""
-    id: int
-    name: str
-    quantity: str
-    unit: str = ""
-
-    def to_dict(self) -> dict:
-        """Convert to dictionary matching frontend Ingredient type."""
-        return {
-            "id": self.id,
-            "name": self.name,
-            "quantity": self.quantity,
-            "unit": self.unit,
-        }
-
-    @classmethod
-    def from_dict(cls, data: dict) -> "Ingredient":
-        """Create Ingredient from dictionary."""
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            quantity=data["quantity"],
-            unit=data.get("unit", ""),
-        )
-
-
 def get_recipe_type_value(type_str: str) -> str:
     """Get recipe type value from string."""
     return type_str if type_str else RecipeTypeOptions[0]
@@ -102,7 +58,7 @@ class Recipe:
         """Create Recipe from dictionary."""
         return cls(
             id=data["id"],
-            name=data["name"],
+            name=data.get("name", ""),
             instructions=data.get("instructions", ""),
             staple_ingredients=data.get("stapleIngredients", []),
             required_ingredients=data.get("requiredIngredients", []),

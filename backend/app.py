@@ -10,7 +10,7 @@ from flask_migrate import Migrate
 from dotenv import load_dotenv
 from flask_sqlalchemy import SQLAlchemy
 from typing import List, Dict, Any, Optional
-from api_types import EffortOptions, DurationOptions, RecipeTypeOptions, Category, Ingredient, Recipe
+from api_types import EffortOptions, DurationOptions, RecipeTypeOptions, Recipe
 import keep_service
 from recipe_ingredients import get_required_ingredients
 
@@ -34,19 +34,6 @@ Migrate(app, db)
 CORS(app, origins=["http://localhost:3000", "http://backend:3000", "http://frontend:3000"])
 
 
-# Models - Updated to match frontend types
-class Category(db.Model):
-    """Category model - matches frontend Category type."""
-    __tablename__ = 'categories'
-
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False, unique=True)
-
-    def to_dict(self) -> Dict[str, Any]:
-        """Convert to dictionary matching frontend Category type."""
-        return {"id": self.id, "name": self.name}
-
-
 class Recipe(db.Model):
     """Recipe model - matches frontend Recipe type."""
     __tablename__ = 'recipes'
@@ -56,17 +43,13 @@ class Recipe(db.Model):
     instructions = db.Column(db.Text, nullable=False)
     
     # NEW fields to match frontend Recipe type
-    staple_ingredients = db.Column(db.JSON, nullable=True)  # JSON array
-    required_ingredients = db.Column(db.JSON, nullable=True)  # JSON array
+    staple_ingredients = db.Column(db.JSON, nullable=False)
+    required_ingredients = db.Column(db.JSON, nullable=False)
     prep_time_minutes = db.Column(db.Integer, nullable=False)
     cook_time_minutes = db.Column(db.Integer, nullable=False)
-    effort = db.Column(db.String(50), nullable=False)  # 'Easy', 'Involved', 'Demanding'
-    duration = db.Column(db.String(50), nullable=False)  # 'Quick', 'Timely', 'Slow Cooker'
-    type = db.Column(db.String(50), nullable=False)  # 'Main Meal', 'Side Dish', 'Dessert'
-
-    # Relationship to category
-    category_id = db.Column(db.Integer, db.ForeignKey('categories.id'), nullable=False)
-    category = db.relationship("Category", backref="recipes")
+    effort = db.Column(db.String(50), nullable=False)
+    duration = db.Column(db.String(50), nullable=False)
+    type = db.Column(db.String(50), nullable=False)
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary matching frontend Recipe type."""
@@ -81,29 +64,6 @@ class Recipe(db.Model):
             "effort": self.effort,
             "duration": self.duration,
             "type": self.type,
-        }
-
-
-class Ingredient(db.Model):
-    """Ingredient model - matches frontend Ingredient type."""
-    __tablename__ = 'ingredients'
-
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False)
-    quantity = db.Column(db.String(50), nullable=False)
-    unit = db.Column(db.String(50), nullable=True)
-    recipe_id = db.Column(db.String(100), db.ForeignKey('recipes.id'), nullable=False)
-
-    # Relationship to recipe
-    recipe = db.relationship("Recipe", backref="ingredients")
-
-    def to_dict(self) -> Dict[str, Any]:
-        """Convert to dictionary matching frontend Ingredient type."""
-        return {
-            "id": self.id,
-            "name": self.name,
-            "quantity": self.quantity,
-            "unit": self.unit,
         }
 
 
@@ -131,7 +91,7 @@ def get_recipes():
 @app.route('/api/recipes/<recipe_id>', methods=['GET'])
 def get_recipe(recipe_id):
     """Get a specific recipe"""
-    recipe = Recipe.query.get(recipe_id)
+    recipe = db.session.get(Recipe, recipe_id)
 
     if not recipe:
         return jsonify({'error': 'Recipe not found'}), 404
@@ -146,11 +106,10 @@ def create_recipe():
 
     new_recipe = Recipe(
         id=data.get('id', ''),
-        name=data['name'],
+        name=data.get('name', ''),
         instructions=data.get('instructions', ''),
         staple_ingredients=data.get('stapleIngredients', []),
         required_ingredients=data.get('requiredIngredients', []),
-        category_id=data.get('category_id', 1),
         effort=data.get('effort', EffortOptions[0]),
         duration=data.get('duration', DurationOptions[0]),
         type=data.get('type', RecipeTypeOptions[0])
@@ -165,7 +124,7 @@ def create_recipe():
 @app.route('/api/recipes/<recipe_id>', methods=['PUT'])
 def update_recipe(recipe_id):
     """Update an existing recipe"""
-    recipe = Recipe.query.get(recipe_id)
+    recipe = db.session.get(Recipe, recipe_id)
 
     if not recipe:
         return jsonify({'error': 'Recipe not found'}), 404
@@ -176,7 +135,6 @@ def update_recipe(recipe_id):
     recipe.instructions = data.get('instructions', recipe.instructions)
     recipe.staple_ingredients = data.get('stapleIngredients', recipe.staple_ingredients)
     recipe.required_ingredients = data.get('requiredIngredients', recipe.required_ingredients)
-    recipe.category_id = data.get('category_id', recipe.category_id)
     recipe.effort = data.get('effort', recipe.effort)
     recipe.duration = data.get('duration', recipe.duration)
     recipe.type = data.get('type', recipe.type)
@@ -189,7 +147,7 @@ def update_recipe(recipe_id):
 @app.route('/api/recipes/<int:recipe_id>', methods=['DELETE'])
 def delete_recipe(recipe_id):
     """Delete a recipe"""
-    recipe = Recipe.query.get(recipe_id)
+    recipe = db.session.get(Recipe, recipe_id)
 
     if not recipe:
         return jsonify({'error': 'Recipe not found'}), 404
@@ -198,52 +156,6 @@ def delete_recipe(recipe_id):
     db.session.commit()
 
     return jsonify({'message': 'Recipe deleted successfully'}), 200
-
-
-@app.route('/api/categories', methods=['GET'])
-def get_categories():
-    """Get all categories"""
-    categories = Category.query.all()
-
-    return jsonify([c.to_dict() for c in categories]), 200
-
-
-@app.route('/api/categories', methods=['POST'])
-def create_category():
-    """Create a new category"""
-    data = request.get_json()
-
-    new_category = Category(name=data['name'])
-    db.session.add(new_category)
-    db.session.commit()
-
-    return jsonify(new_category.to_dict()), 201
-
-
-@app.route('/api/ingredients', methods=['GET'])
-def get_ingredients():
-    """Get all ingredients"""
-    ingredients = Ingredient.query.all()
-
-    return jsonify([i.to_dict() for i in ingredients]), 200
-
-
-@app.route('/api/ingredients', methods=['POST'])
-def create_ingredient():
-    """Create a new ingredient"""
-    data = request.get_json()
-
-    new_ingredient = Ingredient(
-        name=data['name'],
-        quantity=data['quantity'],
-        unit=data.get('unit', ''),
-        recipe_id=data['recipe_id']
-    )
-
-    db.session.add(new_ingredient)
-    db.session.commit()
-
-    return jsonify(new_ingredient.to_dict()), 201
 
 
 @app.route('/api/keep/recipes/<recipe_id>/ingredients', methods=['POST'])

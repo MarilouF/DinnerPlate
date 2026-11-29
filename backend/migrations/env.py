@@ -42,7 +42,7 @@ def run_migrations_online() -> None:
     )
 
     # Import models from app to enable autogenerate
-    from app import db, Recipe, Category, Ingredient
+    from app import db, Recipe
     metadata = db.metadata
 
     with connectable.connect() as connection:
