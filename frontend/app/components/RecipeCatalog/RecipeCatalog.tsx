@@ -1,3 +1,4 @@
+import { hasActiveFilters, parseFilters } from "../../lib/recipeFilters";
 import { fetchRecipes } from "../../lib/recipesApi";
 import { RecipeCard } from "../RecipeCard";
 import { RecipeCatalogGrid } from "./RecipeCatalogGrid";
@@ -9,18 +10,21 @@ type RecipeCatalogProps = {
 
 export const RecipeCatalog = async ({ searchParams }: RecipeCatalogProps) => {
   // Reading searchParams makes this render per request (never at build time).
-  const query = getSearchQuery(await searchParams);
+  const params = await searchParams;
+  const query = getSearchQuery(params);
+  const filters = parseFilters(params);
   // Errors bubble up to app/error.tsx.
-  const recipes = await fetchRecipes(query);
+  const recipes = await fetchRecipes({ query, filters });
+  const isFiltered = Boolean(query) || hasActiveFilters(filters);
 
   return (
     <>
       <p className="text-xs">
         {recipes.length} {recipes.length === 1 ? "recipe" : "recipes"}
       </p>
-      {query && recipes.length === 0 ? (
+      {isFiltered && recipes.length === 0 ? (
         <p className="py-8 text-center text-muted-foreground">
-          No recipes match “{query}”.
+          {query ? <>No recipes match “{query}”.</> : "No recipes match these filters."}
         </p>
       ) : (
         <RecipeCatalogGrid>

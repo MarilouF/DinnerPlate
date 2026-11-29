@@ -2,6 +2,10 @@ import { Suspense } from "react";
 import { NewRecipeButton } from "../components/NewRecipeButton";
 import { RecipeCatalog } from "../components/RecipeCatalog/RecipeCatalog";
 import { RecipeCatalogSkeleton } from "../components/RecipeCatalog/RecipeCatalogSkeleton";
+import {
+  RecipeFilterPills,
+  RecipeFilterPillsFallback,
+} from "../components/RecipeCatalog/RecipeFilterPills";
 import { RecipeSearch } from "../components/RecipeCatalog/RecipeSearch";
 import { RecipeSearchInput } from "../components/RecipeCatalog/RecipeSearchInput";
 
@@ -9,9 +13,17 @@ export default function CatalogPage(props: PageProps<"/catalog">) {
   return (
     <div className="py-4 px-2 flex flex-col gap-4">
       <header className="flex flex-col gap-4">
-        <div className="pb-4 border-b">
-          <Suspense fallback={<RecipeSearchInput disabled />}>
+        <div className="flex flex-col gap-2 pb-4 border-b">
+          <Suspense
+            fallback={
+              <>
+                <RecipeSearchInput disabled />
+                <RecipeFilterPillsFallback />
+              </>
+            }
+          >
             <RecipeSearch />
+            <RecipeFilterPills />
           </Suspense>
         </div>
         <div className="flex items-center justify-between pb-4 border-b">

@@ -1,6 +1,23 @@
-"""Recipe search: case- and accent-insensitive substring match on name and ingredients."""
+"""
+Recipe list filtering.
+
+- Search (`q`): case- and accent-insensitive substring match on name and ingredients.
+- Filters (`effort`, `duration`, `type`): repeatable params. Values within one
+  category are OR'ed, categories are AND'ed:
+  ?duration=Quick&duration=Slow Cooker&effort=Easy
+  -> duration IN ('Quick', 'Slow Cooker') AND effort IN ('Easy')
+"""
 
 from sqlalchemy import func, literal, or_, select
+
+from api_types import DurationOptions, EffortOptions, RecipeTypeOptions
+
+# Query param -> (model attribute, allowed values). Add a category here to expose a new filter.
+RECIPE_FILTERS = {
+    'effort': ('effort', EffortOptions),
+    'duration': ('duration', DurationOptions),
+    'type': ('type', RecipeTypeOptions),
+}
 
 
 def _escape_like(text: str) -> str:
@@ -27,3 +44,16 @@ def search_filter(recipe_model, query: str):
         _any_element_matches(recipe_model.required_ingredients, pattern),
         _any_element_matches(recipe_model.staple_ingredients, pattern),
     )
+
+
+def filter_conditions(recipe_model, args):
+    """
+    One `column IN (...)` condition per filter category present in `args`
+    (a werkzeug MultiDict). Unknown values are ignored rather than rejected.
+    """
+    conditions = []
+    for param, (attribute, options) in RECIPE_FILTERS.items():
+        values = [value for value in args.getlist(param) if value in options]
+        if values:
+            conditions.append(getattr(recipe_model, attribute).in_(values))
+    return conditions

@@ -16,7 +16,7 @@ from api_types import EffortOptions, DurationOptions, RecipeTypeOptions, Recipe
 from werkzeug.utils import secure_filename
 import keep_service
 from recipe_payload import validate_recipe_payload
-from recipe_search import search_filter
+from recipe_search import filter_conditions, search_filter
 from sqlalchemy import func
 
 # Load environment variables
@@ -104,11 +104,15 @@ def health_check():
 
 @app.route('/api/recipes', methods=['GET'])
 def get_recipes():
-    """List recipes. Optional `q` filters by name or ingredient (case- and accent-insensitive)."""
+    """
+    List recipes. Optional `q` searches name and ingredients (case- and accent-insensitive);
+    optional repeated `effort` / `duration` / `type` params filter (OR within, AND across).
+    """
     query = Recipe.query
     q = request.args.get('q', '').strip()
     if q:
         query = query.filter(search_filter(Recipe, q))
+    query = query.filter(*filter_conditions(Recipe, request.args))
     recipes = query.order_by(Recipe.name).all()
     return jsonify([r.to_dict() for r in recipes]), 200
 
