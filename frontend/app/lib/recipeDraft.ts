@@ -1,4 +1,5 @@
 import { ApiError } from "./apiFetch";
+import { deleteImage, uploadImage } from "./recipesApi";
 import {
   Duration,
   Effort,
@@ -51,6 +52,7 @@ export const toNewRecipe = (draft: RecipeDraft): NewRecipe => {
     effort: draft.effort as Effort,
     duration: draft.duration as Duration,
     type: draft.type as RecipeType,
+    imageId: draft.imageId,
   };
 };
 
@@ -67,6 +69,8 @@ export const recipeToDraft = (recipe: Recipe): RecipeDraft => ({
     ...recipe.stapleIngredients.map((name) => ({ name, staple: true })),
   ],
   instructions: recipe.instructions,
+  imageId: recipe.imageId,
+  imageFile: null,
 });
 
 /**
@@ -96,10 +100,27 @@ export const saveRecipe = async (
 ): Promise<{ id: string } | CreateRecipeState> => {
   const errors = validateDraft(draft);
   if (errors) return { errors };
+
+  // Upload a newly picked image only now, so abandoned forms leave no stray files.
+  let uploadedImageId: string | null = null;
+  if (draft.imageFile) {
+    try {
+      uploadedImageId = await uploadImage(draft.imageFile);
+    } catch (error) {
+      console.error("Error uploading image:", error);
+      return { message: "Couldn't upload the image" };
+    }
+  }
+
   try {
-    const { id } = await save(toNewRecipe(draft));
+    const recipe = toNewRecipe(draft);
+    const { id } = await save(
+      uploadedImageId ? { ...recipe, imageId: uploadedImageId } : recipe,
+    );
     return { id };
   } catch (error) {
+    // The recipe wasn't saved: don't leave its new image behind.
+    if (uploadedImageId) await deleteImage(uploadedImageId).catch(() => {});
     const fieldErrors = fieldErrorsFrom(error);
     if (fieldErrors) return { errors: fieldErrors };
     console.error("Error saving recipe:", error);

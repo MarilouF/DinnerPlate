@@ -7,6 +7,12 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     agentFeedback: true,
+    // Recipe images travel through the save Server Action (resized client-side first).
+    serverActions: { bodySizeLimit: "10mb" },
+  },
+  images: {
+    // Uploaded recipe images, proxied from the backend by app/api/images/[id].
+    localPatterns: [{ pathname: "/api/images/**", search: "" }],
   },
   // Allow devices on the local network (e.g. a phone) to load dev assets/HMR.
   allowedDevOrigins: ["192.168.*.*"],

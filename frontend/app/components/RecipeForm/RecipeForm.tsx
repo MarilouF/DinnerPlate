@@ -32,8 +32,16 @@ type RecipeFormProps = {
 
 export const RecipeForm = ({ action, initialDraft, backHref }: RecipeFormProps) => {
   const [step, setStep] = useState(0);
-  const { draft, setField, addIngredient, removeIngredient, setStaple, reset } =
-    useRecipeDraft(initialDraft);
+  const {
+    draft,
+    setField,
+    addIngredient,
+    removeIngredient,
+    setStaple,
+    reset,
+    setImageFile,
+    clearImage,
+  } = useRecipeDraft(initialDraft);
   // Next keeps visited pages alive (React <Activity>), so this form survives the
   // redirect after a successful save. Reset it when it gets hidden, so coming back
   // to it doesn't show the submitted draft.
@@ -89,6 +97,8 @@ export const RecipeForm = ({ action, initialDraft, backHref }: RecipeFormProps) 
             key="general"
             draft={draft}
             setField={setField}
+            setImageFile={setImageFile}
+            clearImage={clearImage}
             errors={state.errors}
           />,
           <IngredientsStep

@@ -45,6 +45,23 @@ export const updateRecipe = (id: string, recipe: NewRecipe): Promise<Recipe> =>
     body: JSON.stringify(recipe),
   });
 
+/** Uploads an image file; resolves to its id. */
+export const uploadImage = async (file: File): Promise<string> => {
+  const body = new FormData();
+  body.append("image", file);
+  const { id } = await apiFetch<{ id: string }>("/images", { method: "POST", body });
+  return id;
+};
+
+/** Deletes an uploaded image. Already gone (404) counts as success. */
+export const deleteImage = async (id: string): Promise<void> => {
+  try {
+    await apiFetch(`/images/${encodeURIComponent(id)}`, { method: "DELETE" });
+  } catch (error) {
+    if (!isNotFound(error)) throw error;
+  }
+};
+
 /** Deletes a recipe. Already gone (404) counts as success. */
 export const removeRecipe = async (id: string): Promise<void> => {
   try {

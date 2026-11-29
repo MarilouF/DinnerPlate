@@ -2,7 +2,7 @@
 
 import re
 import unicodedata
-from typing import Any, Dict, Tuple
+from typing import Any, Callable, Dict, Tuple
 
 from api_types import DurationOptions, EffortOptions, RecipeTypeOptions
 
@@ -21,9 +21,13 @@ def _is_string_list(value: Any) -> bool:
     return isinstance(value, list) and all(isinstance(item, str) for item in value)
 
 
-def validate_recipe_payload(data: Any) -> Tuple[Dict[str, Any], Dict[str, str]]:
+def validate_recipe_payload(
+    data: Any,
+    image_exists: Callable[[str], bool] = lambda _image_id: False,
+) -> Tuple[Dict[str, Any], Dict[str, str]]:
     """
-    Validate a create-recipe body (camelCase, no id).
+    Validate a create/update recipe body (camelCase, no id).
+    `image_exists` checks an optional `imageId` against the stored images.
     Returns (clean_values, field_errors); field_errors is empty when valid.
     """
     if not isinstance(data, dict):
@@ -58,6 +62,10 @@ def validate_recipe_payload(data: Any) -> Tuple[Dict[str, Any], Dict[str, str]]:
         if not _is_string_list(data.get(field, [])):
             errors[field] = 'Ingredients must be a list of names.'
 
+    image_id = data.get('imageId')
+    if image_id is not None and not (isinstance(image_id, str) and image_exists(image_id)):
+        errors['imageId'] = 'Image not found.'
+
     if errors:
         return {}, errors
 
@@ -73,4 +81,5 @@ def validate_recipe_payload(data: Any) -> Tuple[Dict[str, Any], Dict[str, str]]:
         'cook_time_minutes': data['cookTimeMinutes'],
         'staple_ingredients': clean_list(data.get('stapleIngredients', [])),
         'required_ingredients': clean_list(data.get('requiredIngredients', [])),
+        'image_id': image_id,
     }, {}

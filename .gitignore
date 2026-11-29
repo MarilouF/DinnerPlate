@@ -29,3 +29,6 @@ docker-compose.override.yml
 # Build
 dist/
 build/
+
+# Uploaded recipe images (local backend runs)
+/images/

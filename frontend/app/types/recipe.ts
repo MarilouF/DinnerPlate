@@ -33,6 +33,8 @@ export type Recipe = {
   effort: Effort;
   duration: Duration;
   type: RecipeType;
+  /** Uploaded photo; null shows the blob illustration instead. */
+  imageId: string | null;
 };
 
 export type Category = {
@@ -54,6 +56,10 @@ export type RecipeDraft = {
   cookTimeMinutes: number | null;
   ingredients: DraftIngredient[];
   instructions: string;
+  /** The saved image to keep (editing), or null. */
+  imageId: string | null;
+  /** A newly picked image, uploaded on save; replaces `imageId`. */
+  imageFile: File | null;
 };
 
 export type RequiredRecipeField =

@@ -9,12 +9,22 @@ import type { RecipeDraftControls } from "../useRecipeDraft";
 import { FormField, fieldErrorId, fieldInputClassName } from "../FormField";
 import { EnumSelect } from "../EnumSelect";
 import { MinutesInput } from "../MinutesInput";
+import { ImagePicker } from "../ImagePicker";
 
-type GeneralStepProps = Pick<RecipeDraftControls, "draft" | "setField"> & {
+type GeneralStepProps = Pick<
+  RecipeDraftControls,
+  "draft" | "setField" | "setImageFile" | "clearImage"
+> & {
   errors: CreateRecipeState["errors"];
 };
 
-export const GeneralStep = ({ draft, setField, errors = {} }: GeneralStepProps) => {
+export const GeneralStep = ({
+  draft,
+  setField,
+  setImageFile,
+  clearImage,
+  errors = {},
+}: GeneralStepProps) => {
   return (
     <div className="flex flex-col gap-2">
       <FormField id="recipe-name" label="Title" required error={errors.name}>
@@ -29,6 +39,7 @@ export const GeneralStep = ({ draft, setField, errors = {} }: GeneralStepProps) 
           className={fieldInputClassName}
         />
       </FormField>
+      <ImagePicker draft={draft} setImageFile={setImageFile} clearImage={clearImage} />
       <FormField id="recipe-type" label="Type" required error={errors.type}>
         <EnumSelect
           id="recipe-type"

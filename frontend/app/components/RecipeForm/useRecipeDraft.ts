@@ -10,6 +10,8 @@ const EMPTY_DRAFT: RecipeDraft = {
   cookTimeMinutes: null,
   ingredients: [],
   instructions: "",
+  imageId: null,
+  imageFile: null,
 };
 
 export const useRecipeDraft = (initialDraft: RecipeDraft = EMPTY_DRAFT) => {
@@ -49,7 +51,22 @@ export const useRecipeDraft = (initialDraft: RecipeDraft = EMPTY_DRAFT) => {
       ),
     }));
 
-  return { draft, setField, addIngredient, removeIngredient, setStaple, reset };
+  const setImageFile = (imageFile: File) =>
+    setDraft((prev) => ({ ...prev, imageFile }));
+
+  const clearImage = () =>
+    setDraft((prev) => ({ ...prev, imageId: null, imageFile: null }));
+
+  return {
+    draft,
+    setField,
+    addIngredient,
+    removeIngredient,
+    setStaple,
+    reset,
+    setImageFile,
+    clearImage,
+  };
 };
 
 export type RecipeDraftControls = ReturnType<typeof useRecipeDraft>;

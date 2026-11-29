@@ -34,6 +34,7 @@ def upgrade() -> None:
     sa.Column('effort', sa.String(length=50), nullable=False),
     sa.Column('duration', sa.String(length=50), nullable=False),
     sa.Column('type', sa.String(length=50), nullable=False),
+    sa.Column('image_id', sa.String(length=200), nullable=True),
     sa.PrimaryKeyConstraint('id')
     )
     # ### end Alembic commands ###
