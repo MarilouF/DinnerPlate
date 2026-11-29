@@ -11,6 +11,7 @@ from ..validation.recipe_payload import validate_recipe_payload
 from . import keep
 from .images import delete_image_file, image_exists
 from .recipe_search import filter_conditions, search_filter
+from .staples import remember_staples
 
 NAME_TAKEN = "A recipe with this name already exists."
 
@@ -40,6 +41,7 @@ def create_recipe(payload: Any) -> Recipe:
 
     recipe = Recipe(**values)
     db.session.add(recipe)
+    remember_staples(recipe.staple_ingredients)
     db.session.commit()
     return recipe
 
@@ -54,6 +56,7 @@ def update_recipe(recipe_id: str, payload: Any) -> Recipe:
     previous_image_id = recipe.image_id
     for column, value in values.items():
         setattr(recipe, column, value)
+    remember_staples(recipe.staple_ingredients)
     db.session.commit()
 
     if previous_image_id != recipe.image_id:

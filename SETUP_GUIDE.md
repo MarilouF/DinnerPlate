@@ -117,7 +117,13 @@ cd backend
 python seeds/seed_database.py
 ```
 
-The seeder is idempotent: rows are upserted by id, so running it again resets the sample recipes to their seed values without duplicating them, and recipes you created yourself are left untouched. To start from an empty database instead, remove the volume with `docker compose down -v`, then start and seed again.
+The seeder is idempotent: rows are upserted by id, so running it again resets the sample recipes to their seed values without duplicating them, and recipes you created yourself are left untouched. Saving a recipe remembers its staple ingredients (seeding does too). To remember the staples of recipes that already exist, e.g. after an upgrade, run (safe to repeat):
+
+```bash
+docker compose exec backend flask --app app remember-staples
+```
+
+To start from an empty database instead, remove the volume with `docker compose down -v`, then start and seed again.
 
 ### Manual Setup
 
@@ -157,6 +163,9 @@ docker compose up frontend -d
 
 ### Google Keep
 - `POST /api/keep/recipes/:id/ingredients` - Add a recipe's required ingredients to the configured Keep list
+
+### Staples
+- `GET /api/staples` - Ingredients ever saved as a staple (normalized: lowercase, no accents). The recipe form pre-checks them as staple when added
 
 ### Health
 - `GET /api/health`

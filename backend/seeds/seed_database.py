@@ -21,6 +21,7 @@ sys.path.insert(0, str(SEEDS_DIR.parent))
 from app import app  # noqa: E402
 from dinnerplate.extensions import db  # noqa: E402
 from dinnerplate.models.recipe import Recipe  # noqa: E402
+from dinnerplate.services.staples import remember_staples  # noqa: E402
 
 
 def load_json(name):
@@ -45,6 +46,7 @@ def load_seed_data():
                 duration=recipe_data.get('duration', 'Quick'),
                 type=recipe_data.get('type', 'Main Meal'),
             ))
+            remember_staples(recipe_data.get('stapleIngredients', []))
         db.session.commit()
         print(f"Loaded {len(recipes_data)} recipes")
 
