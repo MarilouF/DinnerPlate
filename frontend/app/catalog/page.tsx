@@ -1,161 +1,18 @@
-'use client';
+import { RecipeCard } from "../components/RecipeCard";
+import { fetchRecipes } from "../lib/fetchRecipes";
 
-import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import RecipeList from '../components/RecipeList';
-import RecipeForm from '../components/RecipeForm';
-import RecipeDetail from '../components/RecipeDetail';
-import { updateRecipeCallback } from '../lib/recipeFormCallback';
-import type { Recipe } from '../types/recipe';
-
-function RecipeApp() {
-  const [recipes, setRecipes] = useState<Recipe[]>([]);
-  const [view, setView] = useState<'list' | 'add' | 'edit' | 'detail'>('list');
-  const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
-
-  const fetchRecipes = async () => {
-    try {
-      console.log('Fetching recipes...');
-      const response = await fetch('/api/recipes');
-      console.log('Response status:', response.status);
-      const text = await response.text();
-      console.log('Response text:', text.substring(0, 100));
-      const data: Recipe[] = await response.json();
-      console.log('Fetched recipes:', data);
-      return data;
-    } catch (error) {
-      console.error('Error fetching recipes:', error);
-      return [];
-    }
-  };
-
-  const addRecipe = async (recipe: Recipe): Promise<Recipe> => {
-    try {
-      const response = await fetch('/api/recipes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(recipe),
-      });
-      const newRecipe: Recipe = await response.json();
-      return newRecipe;
-    } catch (error) {
-      console.error('Error adding recipe:', error);
-      return { id: 0, name: '', description: '', category_id: 1, instructions: '', prep_time_minutes: 0, cook_time_minutes: 0, servings: 1 };
-    }
-  };
-
-  const updateRecipe = async (recipe: Recipe): Promise<Recipe> => {
-    try {
-      const response = await fetch(`/api/recipes?recipe_id=${recipe.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(recipe),
-      });
-      return response.json();
-    } catch (error) {
-      console.error('Error updating recipe:', error);
-      return recipe;
-    }
-  };
-
-  const deleteRecipe = async (id: number): Promise<void> => {
-    try {
-      await fetch(`/api/recipes?recipe_id=${id}`, { method: 'DELETE' });
-      // State will be updated by the effect watching for API changes
-    } catch (error) {
-      console.error('Error deleting recipe:', error);
-    }
-  };
-
-  useEffect(() => {
-    let mounted = true;
-    // Use setTimeout to avoid SSR prerender issues
-    setTimeout(async () => {
-      const data = await fetchRecipes();
-      if (mounted) {
-        setRecipes(data);
-      }
-    }, 0);
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const handleEdit = async (recipe: Recipe): Promise<void> => {
-    setSelectedRecipe(recipe);
-    setView('edit');
-  };
-
-  const handleDelete = async (id: number): Promise<void> => {
-    await deleteRecipe(id);
-  };
-
-  const handleAdd = async (recipe: Recipe) => {
-    await addRecipe(recipe);
-    setView('list');
-  };
-
-  const handleDetail = (recipe: Recipe) => {
-    setSelectedRecipe(recipe);
-    setView('detail');
-  };
-
-  const handleBack = () => {
-    setView('list');
-    setSelectedRecipe(null);
-  };
-
-  const renderContent = () => {
-    switch (view) {
-      case 'add':
-        return <RecipeForm onSubmit={handleAdd} existingRecipe={null} />;
-      case 'edit':
-        if (selectedRecipe) {
-          return <RecipeForm onSubmit={updateRecipeCallback} existingRecipe={selectedRecipe} />;
-        }
-        return null;
-      case 'detail':
-        if (selectedRecipe) {
-          return (
-            <RecipeDetail
-              recipe={selectedRecipe}
-              ingredients={[]}
-              onEdit={async (id: number): Promise<void> => {
-                const recipe = await fetch(`/api/recipes/${id}`).then(r => r.json());
-                setSelectedRecipe(recipe);
-                setView('edit');
-              }}
-            />
-          );
-        }
-        return null;
-      case 'list':
-      default:
-        return <RecipeList recipes={recipes} onEdit={handleEdit} onDelete={handleDelete} />;
-    }
-  };
+async function RecipeApp() {
+  const recipes = await fetchRecipes();
 
   return (
-    <div className="mx-auto w-full max-w-6xl p-6">
-      <header className="mb-8 flex flex-col items-center gap-4 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight">🍳 Cooking Recipes Manager</h1>
-        <nav className="flex gap-3">
-          <Button
-            variant={view === 'list' ? 'default' : 'outline'}
-            onClick={() => setView('list')}
-          >
-            All Recipes
-          </Button>
-          <Button
-            variant={view === 'add' ? 'default' : 'outline'}
-            onClick={() => setView('add')}
-          >
-            Add Recipe
-          </Button>
-        </nav>
-      </header>
-
-      {renderContent()}
+    <div className="py-4 px-2 flex flex-col gap-2">
+      <h1 className="text-xl pb-4 border-b">My Recipes</h1>
+      <p>{recipes.length} recipes</p>
+      <div className="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-4">
+        {recipes.map((recipe) => (
+          <RecipeCard key={recipe.name} recipe={recipe} />
+        ))}
+      </div>
     </div>
   );
 }

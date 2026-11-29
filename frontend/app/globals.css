@@ -80,7 +80,7 @@
   --primary: #2d5448; /* background/primary */
   --primary-foreground: #ffffff; /* text/primary */
   --secondary: #ac9cb6; /* background/secondary */
-  --secondary-foreground: #26303b; /* text/default */
+  --secondary-foreground: #ffffff; /* text/primary */
   --muted: #d3cfc4; /* background/ternary */
   --muted-foreground: #3e4a58; /* text/muted */
   --accent: #d3cfc4; /* background/ternary */
@@ -135,7 +135,8 @@
   body {
     @apply bg-background text-foreground;
   }
-  button:not(:disabled), [role="button"]:not(:disabled) {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
     cursor: pointer;
   }
   html {

@@ -1,4 +1,4 @@
-export interface Recipe {
+export type Recipe = {
   id?: number;
   name: string;
   description: string;
@@ -9,30 +9,30 @@ export interface Recipe {
   servings: number;
 }
 
-export interface Category {
+export type Category = {
   id: number;
   name: string;
 }
 
-export interface Ingredient {
+export type Ingredient = {
   id: number;
   quantity: string;
   unit: string;
   name: string;
 }
 
-export interface RecipeFormProps {
+export type RecipeFormProps = {
   onSubmit?: (recipe: Recipe) => Promise<any>;
   existingRecipe?: Recipe | null;
 }
 
-export interface RecipeListProps {
+export type RecipeListProps = {
   recipes: Recipe[];
   onEdit: (recipe: Recipe) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
 }
 
-export interface RecipeDetailProps {
+export type RecipeDetailProps = {
   recipe: Recipe;
   ingredients: Ingredient[];
   onEdit: (id: number) => Promise<void>;
