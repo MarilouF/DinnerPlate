@@ -21,6 +21,9 @@ services:
     container_name: recipes-backend
     ports:
       - "5000:5000"
+    env_file:
+      - path: ./backend/.env
+        required: false
     environment:
       DATABASE_URL: postgresql://recipes_user:recipes_password@postgres:5432/recipes_db
       FLASK_ENV: development

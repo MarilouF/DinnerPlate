@@ -11,6 +11,8 @@ from dotenv import load_dotenv
 from flask_sqlalchemy import SQLAlchemy
 from typing import List, Dict, Any, Optional
 from api_types import EffortOptions, DurationOptions, RecipeTypeOptions, Category, Ingredient, Recipe
+import keep_service
+from recipe_ingredients import get_required_ingredients
 
 # Load environment variables
 # Try .env.local first (for local development), then fall back to .env
@@ -242,6 +244,25 @@ def create_ingredient():
     db.session.commit()
 
     return jsonify(new_ingredient.to_dict()), 201
+
+
+@app.route('/api/keep/recipes/<recipe_id>/ingredients', methods=['POST'])
+def add_recipe_ingredients_to_keep(recipe_id):
+    """Append a recipe's required ingredients to the configured Google Keep list"""
+    if not keep_service.is_configured():
+        return jsonify({'error': 'Google Keep is not configured'}), 503
+
+    ingredients = get_required_ingredients(recipe_id)
+    if ingredients is None:
+        return jsonify({'error': 'Recipe not found'}), 404
+
+    try:
+        result = keep_service.add_items(ingredients)
+    except Exception:
+        app.logger.exception('Failed to add ingredients to Google Keep')
+        return jsonify({'error': 'Failed to update Google Keep'}), 502
+
+    return jsonify(result), 200
 
 
 if __name__ == '__main__':

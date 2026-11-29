@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { AddIngredientsButton } from "../AddIngredientsButton";
 import { fetchRecipe } from "../../lib/fetchRecipes";
 import { RecipeDetailsHeader } from "./RecipeDetailsHeader";
 import { RecipeDetailsImage } from "./RecipeDetailsImage";
@@ -18,6 +19,13 @@ export const RecipeDetails = async ({ params }: RecipeDetailsProps) => {
     <RecipeDetailsLayout>
       <RecipeDetailsHeader recipeId={recipe.id} name={recipe.name} />
       <RecipeDetailsImage recipe={recipe} />
+      {recipe.requiredIngredients.length > 0 && (
+        <AddIngredientsButton
+          recipeId={recipe.id}
+          ingredients={recipe.requiredIngredients}
+          size="lg"
+        />
+      )}
       <RecipeIngredients
         ingredients={[...recipe.requiredIngredients, ...recipe.stapleIngredients]}
       />

@@ -91,3 +91,8 @@ export type RequiredRecipeField =
 export type CreateRecipeState = {
   errors?: Partial<Record<RequiredRecipeField, string>>;
 };
+
+export type AddToKeepState = {
+  status: "idle" | "success" | "error";
+  message?: string;
+};
