@@ -28,7 +28,7 @@ export const AddIngredientsButton = ({
   const toast = useToast();
   const pendingCopy = useRef<DeferredCopy | null>(null);
 
-  const [state, formAction, pending] = useActionState(
+  const [, formAction, pending] = useActionState(
     async (prev: AddToKeepState): Promise<AddToKeepState> => {
       const copy = pendingCopy.current ?? startDeferredCopy();
       pendingCopy.current = null;
@@ -41,13 +41,20 @@ export const AddIngredientsButton = ({
       }
 
       const copied = await copy.copy(ingredients.join("\n"));
-      if (!copied) return next;
-      toast.add({
-        type: "warning",
-        title: "Couldn't reach Google Keep",
-        description: "Ingredients copied to your clipboard instead.",
-      });
-      return { status: "idle" };
+      toast.add(
+        copied
+          ? {
+              type: "warning",
+              title: next.message,
+              description: "Ingredients copied to your clipboard instead.",
+            }
+          : {
+              type: "error",
+              title: next.message,
+              description: "Couldn't copy the ingredients either. Please try again.",
+            },
+      );
+      return next;
     },
     initialState,
   );
@@ -59,7 +66,7 @@ export const AddIngredientsButton = ({
       onSubmit={() => {
         pendingCopy.current = startDeferredCopy();
       }}
-      className={cn("flex flex-col gap-1", className)}
+      className={className}
     >
       <Button
         type="submit"
@@ -71,11 +78,6 @@ export const AddIngredientsButton = ({
         {pending ? "Adding..." : "Add ingredients"}
         <ListPlus />
       </Button>
-      {state.status === "error" && (
-        <p role="alert" className="text-center text-xs text-destructive">
-          {state.message} and couldn&apos;t copy the ingredients
-        </p>
-      )}
     </form>
   );
 };

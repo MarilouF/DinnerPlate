@@ -2,11 +2,11 @@
 
 import { Toast } from "@base-ui/react/toast";
 import { cva } from "class-variance-authority";
-import { CircleCheck, ClipboardCheck, Info, X } from "lucide-react";
+import { CircleAlert, CircleCheck, ClipboardCheck, Info, X } from "lucide-react";
 
 export const useToast = Toast.useToastManager;
 
-export type ToastType = "success" | "warning" | "info";
+export type ToastType = "success" | "warning" | "error" | "info";
 
 const toastVariants = cva(
   "flex items-center gap-3 rounded-2xl py-3 pr-2 pl-4 text-foreground shadow-[4px_12px_6px_rgba(0,0,0,0.15)] ring-1 ring-foreground/10 transition-all duration-200 data-ending-style:translate-y-2 data-ending-style:opacity-0 data-starting-style:translate-y-2 data-starting-style:opacity-0 data-swiping:transition-none",
@@ -15,6 +15,7 @@ const toastVariants = cva(
       type: {
         success: "bg-success text-success-foreground",
         warning: "bg-warning text-warning-foreground",
+        error: "bg-danger text-danger-foreground",
         info: "bg-card text-card-foreground",
       },
     },
@@ -25,11 +26,12 @@ const toastVariants = cva(
 const toastIcons = {
   success: <CircleCheck className="size-5 shrink-0 text-icon-success" />,
   warning: <ClipboardCheck className="size-5 shrink-0 text-icon-warning" />,
+  error: <CircleAlert className="size-5 shrink-0 text-icon-danger" />,
   info: <Info className="size-5 shrink-0 text-muted-foreground" />,
 } satisfies Record<ToastType, React.ReactNode>;
 
 const toToastType = (type: string | undefined): ToastType =>
-  type === "success" || type === "warning" ? type : "info";
+  type === "success" || type === "warning" || type === "error" ? type : "info";
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (

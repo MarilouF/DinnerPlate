@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { removeRecipe } from "../../lib/fetchRecipes";
 import type { AddToKeepState } from "../../types/recipe";
-import { API_URL } from "../../lib/apiUrl";
+import { apiFetch, isNotFound } from "../../lib/apiFetch";
 
 export async function deleteRecipe(id: string) {
   await removeRecipe(id);
@@ -19,17 +19,10 @@ export async function addIngredientsToKeep(
   _prev: AddToKeepState,
 ): Promise<AddToKeepState> {
   try {
-    const response = await fetch(
-      `${API_URL}/keep/recipes/${encodeURIComponent(recipeId)}/ingredients`,
+    const { added, incremented } = await apiFetch<KeepResult>(
+      `/keep/recipes/${encodeURIComponent(recipeId)}/ingredients`,
       { method: "POST" },
     );
-    if (response.status === 404) {
-      return { status: "error", message: "Recipe not found" };
-    }
-    if (!response.ok) {
-      return { status: "error", message: "Couldn't reach Google Keep" };
-    }
-    const { added, incremented }: KeepResult = await response.json();
     const count = added.length + incremented.length;
     return {
       status: "success",
@@ -37,6 +30,9 @@ export async function addIngredientsToKeep(
     };
   } catch (error) {
     console.error("Error adding ingredients to Keep:", error);
-    return { status: "error", message: "Couldn't reach Google Keep" };
+    return {
+      status: "error",
+      message: isNotFound(error) ? "Recipe not found" : "Couldn't reach Google Keep",
+    };
   }
 }

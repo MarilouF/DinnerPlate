@@ -1,18 +1,17 @@
+import { notFound } from "next/navigation";
 import { Duration, Effort, Recipe, RecipeType } from "../types/recipe";
-import { API_URL } from "./apiUrl";
+import { apiFetch, isNotFound } from "./apiFetch";
 
-export const fetchRecipes = async (): Promise<Recipe[]> => {
-  const response = await fetch(`${API_URL}/recipes`);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch recipes: ${response.status}`);
+export const fetchRecipes = (): Promise<Recipe[]> => apiFetch<Recipe[]>("/recipes");
+
+/** Fetches a recipe; renders the nearest not-found page if the backend has no such id. */
+export const fetchRecipe = async (id: string): Promise<Recipe> => {
+  try {
+    return await apiFetch<Recipe>(`/recipes/${encodeURIComponent(id)}`);
+  } catch (error) {
+    if (isNotFound(error)) notFound(); // throws; never returns
+    throw error;
   }
-  return response.json();
-};
-
-// TODO: GET /api/recipes/:id. Still reads the local seed, so recipes that only
-// exist in the backend (as listed in the catalog) 404 on the details page.
-export const fetchRecipe = async (id: string): Promise<Recipe | undefined> => {
-  return SEED_RECIPES.find((recipe) => recipe.id === id);
 };
 
 // TODO: POST to the backend (/api/recipes) instead of mutating the local seed.

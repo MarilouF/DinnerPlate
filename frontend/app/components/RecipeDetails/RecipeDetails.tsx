@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { AddIngredientsButton } from "../AddIngredientsButton";
 import { fetchRecipe } from "../../lib/fetchRecipes";
 import { RecipeDetailsHeader } from "./RecipeDetailsHeader";
@@ -11,9 +10,9 @@ type RecipeDetailsProps = {
 };
 
 export const RecipeDetails = async ({ params }: RecipeDetailsProps) => {
-  const { id } = await params;
+  // Route params arrive percent-encoded (ids can contain spaces, e.g. "Chocolate Cookies").
+  const id = decodeURIComponent((await params).id);
   const recipe = await fetchRecipe(id);
-  if (!recipe) notFound();
 
   return (
     <RecipeDetailsLayout>
