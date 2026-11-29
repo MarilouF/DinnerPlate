@@ -4,7 +4,7 @@ export const Effort = {
   demanding: "Demanding",
 } as const;
 
-type Effort = (typeof Effort)[keyof typeof Effort];
+export type Effort = (typeof Effort)[keyof typeof Effort];
 
 export const Duration = {
   quick: "Quick",
@@ -12,7 +12,7 @@ export const Duration = {
   slowCooker: "Slow Cooker",
 } as const;
 
-type Duration = (typeof Duration)[keyof typeof Duration];
+export type Duration = (typeof Duration)[keyof typeof Duration];
 
 export const RecipeType = {
   mainMeal: "Main Meal",
@@ -20,7 +20,7 @@ export const RecipeType = {
   dessert: "Dessert",
 } as const;
 
-type RecipeType = (typeof RecipeType)[keyof typeof RecipeType];
+export type RecipeType = (typeof RecipeType)[keyof typeof RecipeType];
 
 export type Recipe = {
   id: string;
