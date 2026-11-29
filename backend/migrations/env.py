@@ -41,9 +41,14 @@ def run_migrations_online() -> None:
         poolclass=pool.NullPool,
     )
 
+    # Import models from app to enable autogenerate
+    from app import db, Recipe, Category, Ingredient
+    metadata = db.metadata
+
     with connectable.connect() as connection:
         context.configure(
             connection=connection,
+            target_metadata=metadata,
             render_as_batch=True,
         )
 
