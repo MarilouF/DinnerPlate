@@ -2,6 +2,15 @@
 
 This project uses Pi coding agent with custom skills for managing the services.
 
+## ⚠️ Important: Frontend Agent Instructions
+
+**Before working in the `frontend/` directory**, always check `frontend/AGENTS.md` for:
+- Frontend-specific agent skills and commands
+- Frontend security policies and constraints
+- Any frontend-only instructions
+
+The backend `AGENTS.md` only covers backend-specific operations.
+
 ## Security Policy
 
 **IMPORTANT:** The agent should **NOT** modify any files outside this project directory.

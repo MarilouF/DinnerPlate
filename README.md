@@ -1,21 +1,32 @@
 # Cooking Recipes Web App
 
 A full-stack web application for managing cooking recipes with:
+
 - **Backend**: Python 3.12 (Flask) with PostgreSQL
-- **Frontend**: Node.js with Next.js and React 19
+- **Frontend**: Node.js with Next.js 16.4.6 and React 19
 - **Database**: PostgreSQL
 
-## Features
+## Overview
 
-- Recipe CRUD operations
-- Ingredient management
-- Category filtering
-- Search functionality
-- User authentication (optional)
+This application provides a complete recipe management system with:
 
-## Setup
+- Full CRUD operations for recipes
+- Ingredient tracking with quantities and units
+- Category-based organization
+- Recipe difficulty and time estimation (prep, cook time, effort level)
+- Image support for recipe photos
+- Search and filtering capabilities
 
-### Quick Start with Docker
+## Architecture
+
+```
+┌─────────────┐      ┌─────────────┐      ┌─────────────┐
+│   Frontend  │◄────►│   Backend   │◄────►│  PostgreSQL │
+│  (Next.js)  │ HTTP │   (Flask)   │  SQL │             │
+└─────────────┘      └─────────────┘      └─────────────┘
+```
+
+## Quick Start with Docker
 
 ```bash
 # Start all services
@@ -29,40 +40,33 @@ docker compose exec backend python seeds/seed_database.py
 # Backend API: http://localhost:5000
 ```
 
-### Manual Setup
+## Deployment Addresses
 
-#### Backend
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
+| Service | URL | Port |
+|---------|-----|------|
+| Frontend (Next.js) | http://localhost:3000 | 3000 |
+| Backend API (Flask) | http://localhost:5000 | 5000 |
+| PostgreSQL | postgres:5432 | 5432 |
 
-# Configure environment variables
-cp .env.example .env
-# Edit .env with your database credentials
-python app.py
+## Detailed Setup Instructions
 
-# In another terminal, load the sample recipes (safe to repeat)
-python seeds/seed_database.py
-```
+For specific setup instructions, see the dedicated README files:
 
-> **Note**: This project requires **Python 3.12** for optimal compatibility with SQLAlchemy. Python 3.14 is not yet fully supported.
+- **Backend**: `backend/README.md` - Backend setup, API endpoints, database schema
+- **Frontend**: `frontend/README.md` - Frontend setup, development workflow
 
-#### Frontend (Next.js)
-```bash
-cd frontend
-npm install
-npm run dev
-```
+## Technologies
 
-> **Note**: Frontend uses **Next.js 16.4.6** with React 19. Dev server runs on `http://localhost:3000`
+- Backend: Python 3.12, Flask, SQLAlchemy, PostgreSQL
+- Frontend: Next.js 16.4.6, React 19, TypeScript
+- Database: PostgreSQL
+- Containerization: Docker, Docker Compose
 
-## Database Schema
+## Todo
 
-The PostgreSQL database will include:
-- `recipes` table (id, name, description, category_id, instructions, prep_time_minutes, cook_time_minutes, servings)
-- `ingredients` table (id, name, quantity, unit, recipe_id)
-- `categories` table (id, name)
+[ ] Recipe filters
+[ ] Paging / sorting in APIs
+[ ] Randomized recipe suggestion
+[ ] Mobile responsive design
 
-> **Note**: Frontend uses Next.js 16.4.6 with React 19. The development server runs on port 3000.
+---

@@ -27,7 +27,7 @@ def load_json(name):
 
 
 def load_seed_data():
-    """Upsert categories, recipes and ingredients from the seeds directory."""
+    """Upsert recipes from the seeds directory."""
     with app.app_context():
         recipes_data = load_json('recipes.json')
         for recipe_data in recipes_data:
