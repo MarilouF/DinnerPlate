@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import type { NewRecipe, Recipe } from "../types/recipe";
 import { apiFetch, isNotFound } from "./apiFetch";
 
-export const fetchRecipes = (): Promise<Recipe[]> => apiFetch<Recipe[]>("/recipes");
+/** Lists recipes; `query` filters by name or ingredient on the backend (case- and accent-insensitive). */
+export const fetchRecipes = (query?: string): Promise<Recipe[]> =>
+  apiFetch<Recipe[]>(query ? `/recipes?q=${encodeURIComponent(query)}` : "/recipes");
 
 /** Fetches a recipe; renders the nearest not-found page if the backend has no such id. */
 export const fetchRecipe = async (id: string): Promise<Recipe> => {

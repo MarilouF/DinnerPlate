@@ -1,0 +1,29 @@
+"""Recipe search: case- and accent-insensitive substring match on name and ingredients."""
+
+from sqlalchemy import func, literal, or_, select
+
+
+def _escape_like(text: str) -> str:
+    """Make user input literal inside a LIKE pattern."""
+    return text.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+
+
+def _matches(expression, pattern):
+    """unaccent(expression) ILIKE unaccent(pattern): 'pate' matches 'Pâté'."""
+    return func.unaccent(expression).ilike(func.unaccent(pattern), escape='\\')
+
+
+def _any_element_matches(json_array_column, pattern):
+    """EXISTS (SELECT 1 FROM json_array_elements_text(column) WHERE value matches pattern)."""
+    elements = func.json_array_elements_text(json_array_column).table_valued('value').alias()
+    return select(literal(1)).select_from(elements).where(_matches(elements.c.value, pattern)).exists()
+
+
+def search_filter(recipe_model, query: str):
+    """SQL filter matching recipes whose name or any ingredient contains `query`."""
+    pattern = f'%{_escape_like(query)}%'
+    return or_(
+        _matches(recipe_model.name, pattern),
+        _any_element_matches(recipe_model.required_ingredients, pattern),
+        _any_element_matches(recipe_model.staple_ingredients, pattern),
+    )

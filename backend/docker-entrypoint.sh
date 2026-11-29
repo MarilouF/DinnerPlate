@@ -19,8 +19,12 @@ echo "PostgreSQL is ready!"
 echo "Initializing database tables..."
 python -c "
 from app import db, app
+from sqlalchemy import text
 with app.app_context():
     db.create_all()
+    # Recipe search uses unaccent() for accent-insensitive matching.
+    db.session.execute(text('CREATE EXTENSION IF NOT EXISTS unaccent'))
+    db.session.commit()
 print('Tables created successfully')
 "
 
