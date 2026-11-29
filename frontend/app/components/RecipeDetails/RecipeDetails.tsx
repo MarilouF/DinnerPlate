@@ -26,7 +26,8 @@ export const RecipeDetails = async ({ params }: RecipeDetailsProps) => {
         />
       )}
       <RecipeIngredients
-        ingredients={[...recipe.requiredIngredients, ...recipe.stapleIngredients]}
+        required={recipe.requiredIngredients}
+        staples={recipe.stapleIngredients}
       />
       <RecipeInstructions instructions={recipe.instructions} />
     </RecipeDetailsLayout>

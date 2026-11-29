@@ -5,6 +5,7 @@ import {
   useActionState,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -26,11 +27,19 @@ type RecipeFormProps = {
   action: (prev: CreateRecipeState, draft: RecipeDraft) => Promise<CreateRecipeState>;
   /** Prefilled values when editing. */
   initialDraft?: RecipeDraft;
+  /** Ingredients saved as staples before (normalized); pre-checked when added. */
+  knownStaples?: string[];
   /** Where the back arrow goes. */
   backHref?: string;
 };
 
-export const RecipeForm = ({ action, initialDraft, backHref }: RecipeFormProps) => {
+export const RecipeForm = ({
+  action,
+  initialDraft,
+  backHref,
+  knownStaples = [],
+}: RecipeFormProps) => {
+  const knownStapleSet = useMemo(() => new Set(knownStaples), [knownStaples]);
   const [step, setStep] = useState(0);
   const {
     draft,
@@ -41,7 +50,7 @@ export const RecipeForm = ({ action, initialDraft, backHref }: RecipeFormProps) 
     reset,
     setImageFile,
     clearImage,
-  } = useRecipeDraft(initialDraft);
+  } = useRecipeDraft(initialDraft, knownStapleSet);
   // Next keeps visited pages alive (React <Activity>), so this form survives the
   // redirect after a successful save. Reset it when it gets hidden, so coming back
   // to it doesn't show the submitted draft.

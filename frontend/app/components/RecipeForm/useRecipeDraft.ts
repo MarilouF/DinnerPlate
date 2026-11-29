@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { normalizeIngredient } from "../../lib/ingredients";
 import type { RecipeDraft } from "../../types/recipe";
 
 const EMPTY_DRAFT: RecipeDraft = {
@@ -14,7 +15,16 @@ const EMPTY_DRAFT: RecipeDraft = {
   imageFile: null,
 };
 
-export const useRecipeDraft = (initialDraft: RecipeDraft = EMPTY_DRAFT) => {
+const NO_STAPLES: ReadonlySet<string> = new Set();
+
+/**
+ * @param knownStaples normalized names of ingredients saved as staples before;
+ * newly added ingredients start as staple when they're in it.
+ */
+export const useRecipeDraft = (
+  initialDraft: RecipeDraft = EMPTY_DRAFT,
+  knownStaples: ReadonlySet<string> = NO_STAPLES,
+) => {
   const [draft, setDraft] = useState<RecipeDraft>(initialDraft);
 
   const reset = () => setDraft(initialDraft);
@@ -32,7 +42,10 @@ export const useRecipeDraft = (initialDraft: RecipeDraft = EMPTY_DRAFT) => {
     if (exists) return false;
     setDraft((prev) => ({
       ...prev,
-      ingredients: [...prev.ingredients, { name: trimmed, staple: false }],
+      ingredients: [
+        ...prev.ingredients,
+        { name: trimmed, staple: knownStaples.has(normalizeIngredient(trimmed)) },
+      ],
     }));
     return true;
   };

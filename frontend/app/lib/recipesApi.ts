@@ -45,6 +45,9 @@ export const updateRecipe = (id: string, recipe: NewRecipe): Promise<Recipe> =>
     body: JSON.stringify(recipe),
   });
 
+/** Ingredients saved as a staple before (normalized names). */
+export const fetchKnownStaples = (): Promise<string[]> => apiFetch<string[]>("/staples");
+
 /** Uploads an image file; resolves to its id. */
 export const uploadImage = async (file: File): Promise<string> => {
   const body = new FormData();
