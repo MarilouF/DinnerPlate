@@ -12,7 +12,8 @@ from flask_sqlalchemy import SQLAlchemy
 from typing import List, Dict, Any, Optional
 from api_types import EffortOptions, DurationOptions, RecipeTypeOptions, Recipe
 import keep_service
-from recipe_ingredients import get_required_ingredients
+from recipe_payload import validate_recipe_payload
+from sqlalchemy import func
 
 # Load environment variables
 # Try .env.local first (for local development), then fall back to .env
@@ -101,20 +102,21 @@ def get_recipe(recipe_id):
 
 @app.route('/api/recipes', methods=['POST'])
 def create_recipe():
-    """Create a new recipe"""
-    data = request.get_json()
+    """Create a recipe. The id is generated from the name; the body must not need one."""
+    values, errors = validate_recipe_payload(request.get_json(silent=True))
+    if errors:
+        return jsonify({'error': 'Invalid recipe', 'fields': errors}), 400
 
-    new_recipe = Recipe(
-        id=data.get('id', ''),
-        name=data.get('name', ''),
-        instructions=data.get('instructions', ''),
-        staple_ingredients=data.get('stapleIngredients', []),
-        required_ingredients=data.get('requiredIngredients', []),
-        effort=data.get('effort', EffortOptions[0]),
-        duration=data.get('duration', DurationOptions[0]),
-        type=data.get('type', RecipeTypeOptions[0])
-    )
+    conflict = db.session.get(Recipe, values['id']) or Recipe.query.filter(
+        func.lower(Recipe.name) == values['name'].lower()
+    ).first()
+    if conflict:
+        return jsonify({
+            'error': 'A recipe with this name already exists.',
+            'fields': {'name': 'A recipe with this name already exists.'},
+        }), 409
 
+    new_recipe = Recipe(**values)
     db.session.add(new_recipe)
     db.session.commit()
 
@@ -164,12 +166,12 @@ def add_recipe_ingredients_to_keep(recipe_id):
     if not keep_service.is_configured():
         return jsonify({'error': 'Google Keep is not configured'}), 503
 
-    ingredients = get_required_ingredients(recipe_id)
-    if ingredients is None:
+    recipe = db.session.get(Recipe, recipe_id)
+    if not recipe:
         return jsonify({'error': 'Recipe not found'}), 404
 
     try:
-        result = keep_service.add_items(ingredients)
+        result = keep_service.add_items(recipe.required_ingredients or [])
     except Exception:
         app.logger.exception('Failed to add ingredients to Google Keep')
         return jsonify({'error': 'Failed to update Google Keep'}), 502

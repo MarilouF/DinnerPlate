@@ -1,6 +1,4 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
-import { fetchRecipe, fetchRecipes } from "../../lib/fetchRecipes";
 import { RecipeDetails } from "../../components/RecipeDetails/RecipeDetails";
 import { RecipeDetailsSkeleton } from "../../components/RecipeDetails/RecipeDetailsSkeleton";
 

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { removeRecipe } from "../../lib/fetchRecipes";
+import { removeRecipe } from "../../lib/recipesApi";
 import type { AddToKeepState, DeleteRecipeState } from "../../types/recipe";
 import { apiFetch, isNotFound } from "../../lib/apiFetch";
 

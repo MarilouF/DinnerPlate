@@ -40,30 +40,6 @@ export type Category = {
   name: string;
 };
 
-export type Ingredient = {
-  id: number;
-  quantity: string;
-  unit: string;
-  name: string;
-};
-
-export type RecipeFormProps = {
-  onSubmit?: (recipe: Recipe) => Promise<any>;
-  existingRecipe?: Recipe | null;
-};
-
-export type RecipeListProps = {
-  recipes: Recipe[];
-  onEdit: (recipe: Recipe) => Promise<void>;
-  onDelete: (id: string) => Promise<void>;
-};
-
-export type RecipeDetailProps = {
-  recipe: Recipe;
-  ingredients: Ingredient[];
-  onEdit: (id: string) => Promise<void>;
-};
-
 export type DraftIngredient = {
   name: string;
   staple: boolean;
@@ -88,8 +64,13 @@ export type RequiredRecipeField =
   | "prepTimeMinutes"
   | "cookTimeMinutes";
 
+/** Body of POST /api/recipes: the backend generates the id from the name. */
+export type NewRecipe = Omit<Recipe, "id">;
+
 export type CreateRecipeState = {
   errors?: Partial<Record<RequiredRecipeField, string>>;
+  /** Non-field failure (e.g. backend unreachable), shown as a toast. */
+  message?: string;
 };
 
 export type AddToKeepState = {

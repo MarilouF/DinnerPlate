@@ -1,5 +1,5 @@
 import { AddIngredientsButton } from "../AddIngredientsButton";
-import { fetchRecipe } from "../../lib/fetchRecipes";
+import { fetchRecipe } from "../../lib/recipesApi";
 import { RecipeDetailsHeader } from "./RecipeDetailsHeader";
 import { RecipeDetailsImage } from "./RecipeDetailsImage";
 import { RecipeIngredients } from "./RecipeIngredients";

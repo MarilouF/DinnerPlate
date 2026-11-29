@@ -2,23 +2,26 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { addRecipe, fetchRecipes } from "../../lib/fetchRecipes";
+import { ApiError } from "../../lib/apiFetch";
+import { createRecipe as postRecipe } from "../../lib/recipesApi";
 import {
   Duration,
   Effort,
   RecipeType,
   type CreateRecipeState,
-  type Recipe,
+  type NewRecipe,
   type RecipeDraft,
+  type RequiredRecipeField,
 } from "../../types/recipe";
 
-const slugify = (value: string) =>
-  value
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+const REQUIRED_FIELDS: RequiredRecipeField[] = [
+  "name",
+  "type",
+  "effort",
+  "duration",
+  "prepTimeMinutes",
+  "cookTimeMinutes",
+];
 
 const isOneOf = <T extends string>(values: Record<string, T>, value: string): value is T =>
   (Object.values(values) as string[]).includes(value);
@@ -26,41 +29,24 @@ const isOneOf = <T extends string>(values: Record<string, T>, value: string): va
 const isValidMinutes = (value: number | null) =>
   value !== null && Number.isInteger(value) && value >= 0;
 
-export async function createRecipe(
-  _prev: CreateRecipeState,
-  draft: RecipeDraft,
-): Promise<CreateRecipeState> {
+/** Quick checks for instant field errors; the backend re-validates and checks name conflicts. */
+const validateDraft = (draft: RecipeDraft): CreateRecipeState["errors"] => {
   const errors: NonNullable<CreateRecipeState["errors"]> = {};
-  const name = draft.name.trim();
-  const id = slugify(name);
-
-  if (!name) {
-    errors.name = "Title is required.";
-  } else {
-    const recipes = await fetchRecipes();
-    const conflict = recipes.some(
-      (recipe) =>
-        recipe.id === id || recipe.name.toLowerCase() === name.toLowerCase(),
-    );
-    if (conflict) errors.name = "A recipe with this name already exists.";
-  }
+  if (!draft.name.trim()) errors.name = "Title is required.";
   if (!isOneOf(RecipeType, draft.type)) errors.type = "Type is required.";
   if (!isOneOf(Effort, draft.effort)) errors.effort = "Effort is required.";
   if (!isOneOf(Duration, draft.duration)) errors.duration = "Duration is required.";
-  if (!isValidMinutes(draft.prepTimeMinutes))
-    errors.prepTimeMinutes = "Prep time is required.";
-  if (!isValidMinutes(draft.cookTimeMinutes))
-    errors.cookTimeMinutes = "Cook time is required.";
+  if (!isValidMinutes(draft.prepTimeMinutes)) errors.prepTimeMinutes = "Prep time is required.";
+  if (!isValidMinutes(draft.cookTimeMinutes)) errors.cookTimeMinutes = "Cook time is required.";
+  return Object.keys(errors).length > 0 ? errors : undefined;
+};
 
-  if (Object.keys(errors).length > 0) return { errors };
-
+const toNewRecipe = (draft: RecipeDraft): NewRecipe => {
   const ingredients = draft.ingredients
     .map((ingredient) => ({ ...ingredient, name: ingredient.name.trim() }))
     .filter((ingredient) => ingredient.name);
-
-  const recipe: Recipe = {
-    id,
-    name,
+  return {
+    name: draft.name.trim(),
     instructions: draft.instructions.trim(),
     requiredIngredients: ingredients.filter((i) => !i.staple).map((i) => i.name),
     stapleIngredients: ingredients.filter((i) => i.staple).map((i) => i.name),
@@ -70,10 +56,36 @@ export async function createRecipe(
     duration: draft.duration as Duration,
     type: draft.type as RecipeType,
   };
+};
 
-  // TODO: Replace with the real backend call once the API supports this shape.
-  await addRecipe(recipe);
+/** Maps the backend's `fields` (400/409 responses) onto the form's required fields. */
+const fieldErrorsFrom = (error: ApiError): CreateRecipeState["errors"] => {
+  const fields = (error.body as { fields?: Record<string, string> } | undefined)?.fields;
+  if (!fields) return undefined;
+  const errors = Object.fromEntries(
+    REQUIRED_FIELDS.filter((field) => fields[field]).map((field) => [field, fields[field]]),
+  );
+  return Object.keys(errors).length > 0 ? errors : undefined;
+};
 
+export async function createRecipe(
+  _prev: CreateRecipeState,
+  draft: RecipeDraft,
+): Promise<CreateRecipeState> {
+  const errors = validateDraft(draft);
+  if (errors) return { errors };
+
+  let id: string;
+  try {
+    ({ id } = await postRecipe(toNewRecipe(draft)));
+  } catch (error) {
+    const fieldErrors = error instanceof ApiError ? fieldErrorsFrom(error) : undefined;
+    if (fieldErrors) return { errors: fieldErrors };
+    console.error("Error creating recipe:", error);
+    return { message: "Couldn't save the recipe" };
+  }
+
+  // redirect() throws, so it stays outside the try.
   revalidatePath("/catalog");
-  redirect(`/catalog/${id}`);
+  redirect(`/catalog/${encodeURIComponent(id)}`);
 }

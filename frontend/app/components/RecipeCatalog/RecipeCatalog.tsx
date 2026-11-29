@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { fetchRecipes } from "../../lib/fetchRecipes";
+import { fetchRecipes } from "../../lib/recipesApi";
 import { RecipeCard } from "../RecipeCard";
 import { RecipeCatalogGrid } from "./RecipeCatalogGrid";
 

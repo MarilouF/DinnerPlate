@@ -1,7 +1,9 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useState } from "react";
+import { useToast } from "@/components/ui/toast";
 import { createRecipe } from "../../catalog/new/actions";
+import type { CreateRecipeState, RecipeDraft } from "../../types/recipe";
 import { useRecipeDraft } from "./useRecipeDraft";
 import { RecipeFormTopBar } from "./RecipeFormTopBar";
 import { StepCarousel } from "./StepCarousel";
@@ -17,7 +19,15 @@ export const NewRecipeForm = () => {
   const [step, setStep] = useState(0);
   const { draft, setField, addIngredient, removeIngredient, setStaple } =
     useRecipeDraft();
-  const [state, formAction, pending] = useActionState(createRecipe, {});
+  const toast = useToast();
+  const [state, formAction, pending] = useActionState(
+    async (prev: CreateRecipeState, draft: RecipeDraft) => {
+      const next = await createRecipe(prev, draft);
+      if (next.message) toast.add({ type: "error", title: next.message });
+      return next;
+    },
+    {},
+  );
 
   // Every required field lives on the first step: slide back to it on errors
   // and focus the first invalid field once the slide has finished.

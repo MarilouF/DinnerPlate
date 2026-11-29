@@ -5,6 +5,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly path: string,
+    /** Parsed JSON error body, if the backend sent one. */
+    readonly body?: unknown,
   ) {
     super(`Backend request ${path} failed with ${status}`);
     this.name = "ApiError";
@@ -17,7 +19,10 @@ export class ApiError extends Error {
  */
 export const apiFetch = async <T>(path: string, init?: RequestInit): Promise<T> => {
   const response = await fetch(`${API_URL}${path}`, init);
-  if (!response.ok) throw new ApiError(response.status, path);
+  if (!response.ok) {
+    const body = await response.json().catch(() => undefined);
+    throw new ApiError(response.status, path, body);
+  }
   return response.json() as Promise<T>;
 };
 
