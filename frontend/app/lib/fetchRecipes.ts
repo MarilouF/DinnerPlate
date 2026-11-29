@@ -23,6 +23,13 @@ export const fetchRecipe = async (id: string): Promise<Recipe | undefined> => {
   return SEED_RECIPES.find((recipe) => recipe.id === id);
 };
 
+// TODO: POST to the backend (/api/recipes) instead of mutating the local seed.
+// The seed is module state, so added recipes are lost on server restart/reload.
+export const addRecipe = async (recipe: Recipe): Promise<Recipe> => {
+  SEED_RECIPES.push(recipe);
+  return recipe;
+};
+
 const SEED_RECIPES: Recipe[] = [
   {
     id: "mashed-potato",

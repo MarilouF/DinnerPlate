@@ -63,3 +63,31 @@ export type RecipeDetailProps = {
   ingredients: Ingredient[];
   onEdit: (id: string) => Promise<void>;
 };
+
+export type DraftIngredient = {
+  name: string;
+  staple: boolean;
+};
+
+export type RecipeDraft = {
+  name: string;
+  type: RecipeType | "";
+  effort: Effort | "";
+  duration: Duration | "";
+  prepTimeMinutes: number | null;
+  cookTimeMinutes: number | null;
+  ingredients: DraftIngredient[];
+  instructions: string;
+};
+
+export type RequiredRecipeField =
+  | "name"
+  | "type"
+  | "effort"
+  | "duration"
+  | "prepTimeMinutes"
+  | "cookTimeMinutes";
+
+export type CreateRecipeState = {
+  errors?: Partial<Record<RequiredRecipeField, string>>;
+};
