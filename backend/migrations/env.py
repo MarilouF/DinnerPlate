@@ -41,8 +41,9 @@ def run_migrations_online() -> None:
         poolclass=pool.NullPool,
     )
 
-    # Import models from app to enable autogenerate
-    from app import db, Recipe
+    # Import the app (registers models on db.metadata) to enable autogenerate
+    from app import app  # noqa: F401
+    from dinnerplate.extensions import db
     metadata = db.metadata
 
     with connectable.connect() as connection:

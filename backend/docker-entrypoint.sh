@@ -18,7 +18,8 @@ echo "PostgreSQL is ready!"
 # Initialize database tables using Flask-SQLAlchemy
 echo "Initializing database tables..."
 python -c "
-from app import db, app
+from app import app
+from dinnerplate.extensions import db
 from sqlalchemy import text
 with app.app_context():
     db.create_all()

@@ -10,13 +10,13 @@ Recipe list filtering.
 
 from sqlalchemy import func, literal, or_, select
 
-from api_types import DurationOptions, EffortOptions, RecipeTypeOptions
+from ..domain.options import DURATION_OPTIONS, EFFORT_OPTIONS, RECIPE_TYPE_OPTIONS
 
 # Query param -> (model attribute, allowed values). Add a category here to expose a new filter.
 RECIPE_FILTERS = {
-    'effort': ('effort', EffortOptions),
-    'duration': ('duration', DurationOptions),
-    'type': ('type', RecipeTypeOptions),
+    'effort': ('effort', EFFORT_OPTIONS),
+    'duration': ('duration', DURATION_OPTIONS),
+    'type': ('type', RECIPE_TYPE_OPTIONS),
 }
 
 

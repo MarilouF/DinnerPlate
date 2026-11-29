@@ -4,7 +4,7 @@ import re
 import unicodedata
 from typing import Any, Callable, Dict, Tuple
 
-from api_types import DurationOptions, EffortOptions, RecipeTypeOptions
+from ..domain.options import DURATION_OPTIONS, EFFORT_OPTIONS, RECIPE_TYPE_OPTIONS
 
 
 def slugify(value: str) -> str:
@@ -47,9 +47,9 @@ def validate_recipe_payload(
         errors['instructions'] = 'Instructions must be text.'
 
     for field, options, label in (
-        ('type', RecipeTypeOptions, 'Type'),
-        ('effort', EffortOptions, 'Effort'),
-        ('duration', DurationOptions, 'Duration'),
+        ('type', RECIPE_TYPE_OPTIONS, 'Type'),
+        ('effort', EFFORT_OPTIONS, 'Effort'),
+        ('duration', DURATION_OPTIONS, 'Duration'),
     ):
         if data.get(field) not in options:
             errors[field] = f'{label} is required.'

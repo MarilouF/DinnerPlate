@@ -143,18 +143,23 @@ docker compose up frontend -d
 ## API Endpoints
 
 ### Recipes
-- `GET /api/recipes` - Get all recipes
-- `GET /api/recipes/:id` - Get a specific recipe
-- `POST /api/recipes` - Create a new recipe
-- `PUT /api/recipes/:id` - Update a recipe
-- `DELETE /api/recipes/:id` - Delete a recipe
+- `GET /api/recipes` - List recipes. Optional `q` (name/ingredient search, case- and accent-insensitive) and repeatable `effort`, `duration`, `type` filters (OR within a category, AND across)
+- `GET /api/recipes/:id` - Get a recipe
+- `POST /api/recipes` - Create a recipe (the id is generated from the name)
+- `PUT /api/recipes/:id` - Replace a recipe's fields (the id never changes)
+- `DELETE /api/recipes/:id` - Delete a recipe (and its image)
 
-### Categories
-- `GET /api/categories` - Get all categories
-- `POST /api/categories` - Create a new category
+### Images
+- `GET /api/images` - List image files
+- `GET /api/images/:id` - Get an image
+- `POST /api/images` - Upload an image (multipart field `image`)
+- `DELETE /api/images/:id` - Delete an image
 
-### Ingredients
-- `GET /api/ingredients` - Get all ingredients (optional query params for filtering)
+### Google Keep
+- `POST /api/keep/recipes/:id/ingredients` - Add a recipe's required ingredients to the configured Keep list
+
+### Health
+- `GET /api/health`
 
 ## Troubleshooting
 
@@ -176,15 +181,15 @@ docker compose up frontend -d
 
 ## Adding New Features
 
-### New Models
-1. Update `backend/models.py` with new SQLAlchemy models
-2. Add routes in `backend/app.py`
-3. Update frontend components as needed
+### Backend layout (`backend/dinnerplate/`)
+- `models/` - SQLAlchemy models (add the column to the initial migration while pre-v1)
+- `validation/` - request body validation
+- `services/` - business rules (recipes, images, search, Google Keep); raise `ApiError` for error responses
+- `routes/` - thin Flask blueprints: parse the request, call a service, return JSON
+- `domain/options.py` - allowed enum values (mirrors the frontend)
+- `config.py`, `extensions.py`, `errors.py` - configuration, `db`/`migrate`, and the JSON error handler
 
-### New API Endpoints
-1. Define route in `backend/app.py`
-2. Add to frontend `App.js` routes
-3. Create component in `frontend/src/components/`
+To add an endpoint, put the logic in a service and expose it from a blueprint in `routes/` (registered in `dinnerplate/__init__.py`).
 
 ## License
 

@@ -18,7 +18,9 @@ SEEDS_DIR = Path(__file__).resolve().parent
 # Make the backend package importable when run as a script.
 sys.path.insert(0, str(SEEDS_DIR.parent))
 
-from app import db, app, Recipe  # noqa: E402
+from app import app  # noqa: E402
+from dinnerplate.extensions import db  # noqa: E402
+from dinnerplate.models.recipe import Recipe  # noqa: E402
 
 
 def load_json(name):
