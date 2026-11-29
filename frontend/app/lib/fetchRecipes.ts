@@ -21,12 +21,13 @@ export const addRecipe = async (recipe: Recipe): Promise<Recipe> => {
   return recipe;
 };
 
-// TODO: DELETE to the backend (/api/recipes/:id) instead of mutating the local seed.
-export const removeRecipe = async (id: string): Promise<boolean> => {
-  const index = SEED_RECIPES.findIndex((recipe) => recipe.id === id);
-  if (index === -1) return false;
-  SEED_RECIPES.splice(index, 1);
-  return true;
+/** Deletes a recipe. Already gone (404) counts as success. */
+export const removeRecipe = async (id: string): Promise<void> => {
+  try {
+    await apiFetch(`/recipes/${encodeURIComponent(id)}`, { method: "DELETE" });
+  } catch (error) {
+    if (!isNotFound(error)) throw error;
+  }
 };
 
 const SEED_RECIPES: Recipe[] = [

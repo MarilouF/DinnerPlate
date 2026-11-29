@@ -1,19 +1,36 @@
 "use client";
 
+import { useActionState, useState } from "react";
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { Trash } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
 import { cn } from "cn";
 import { deleteRecipe } from "../../catalog/[id]/actions";
+import type { DeleteRecipeState } from "../../types/recipe";
 import { DeleteSubmitButton } from "./DeleteSubmitButton";
 
 type DeleteRecipeButtonProps = {
   recipeId: string;
 };
 
+const initialState: DeleteRecipeState = { status: "idle" };
+
 export const DeleteRecipeButton = ({ recipeId }: DeleteRecipeButtonProps) => {
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  // On success the action redirects to /catalog; it only returns on failure.
+  const [, formAction] = useActionState(async (prev: DeleteRecipeState) => {
+    const next = await deleteRecipe(recipeId, prev);
+    if (next.status === "error") {
+      setOpen(false);
+      toast.add({ type: "error", title: next.message });
+    }
+    return next;
+  }, initialState);
+
   return (
-    <AlertDialog.Root>
+    <AlertDialog.Root open={open} onOpenChange={setOpen}>
       <AlertDialog.Trigger
         aria-label="Delete recipe"
         className={cn(
@@ -29,7 +46,7 @@ export const DeleteRecipeButton = ({ recipeId }: DeleteRecipeButtonProps) => {
           <AlertDialog.Title className="px-4 py-4 text-center text-2xl">
             Are you sure you want to delete?
           </AlertDialog.Title>
-          <form action={deleteRecipe.bind(null, recipeId)} className="flex flex-col gap-1">
+          <form action={formAction} className="flex flex-col gap-1">
             <AlertDialog.Close
               type="button"
               className={cn(

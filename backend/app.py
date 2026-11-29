@@ -144,7 +144,7 @@ def update_recipe(recipe_id):
     return jsonify(recipe.to_dict()), 200
 
 
-@app.route('/api/recipes/<int:recipe_id>', methods=['DELETE'])
+@app.route('/api/recipes/<recipe_id>', methods=['DELETE'])
 def delete_recipe(recipe_id):
     """Delete a recipe"""
     recipe = db.session.get(Recipe, recipe_id)

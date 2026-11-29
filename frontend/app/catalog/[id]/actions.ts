@@ -3,11 +3,20 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { removeRecipe } from "../../lib/fetchRecipes";
-import type { AddToKeepState } from "../../types/recipe";
+import type { AddToKeepState, DeleteRecipeState } from "../../types/recipe";
 import { apiFetch, isNotFound } from "../../lib/apiFetch";
 
-export async function deleteRecipe(id: string) {
-  await removeRecipe(id);
+export async function deleteRecipe(
+  id: string,
+  _prev: DeleteRecipeState,
+): Promise<DeleteRecipeState> {
+  try {
+    await removeRecipe(id);
+  } catch (error) {
+    console.error("Error deleting recipe:", error);
+    return { status: "error", message: "Couldn't delete the recipe" };
+  }
+  // redirect() throws, so it stays outside the try.
   revalidatePath("/catalog");
   redirect("/catalog");
 }

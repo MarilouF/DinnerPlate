@@ -96,3 +96,8 @@ export type AddToKeepState = {
   status: "idle" | "success" | "error";
   message?: string;
 };
+
+export type DeleteRecipeState = {
+  status: "idle" | "error";
+  message?: string;
+};
