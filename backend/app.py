@@ -56,6 +56,8 @@ class Recipe(db.Model):
     # NEW fields to match frontend Recipe type
     staple_ingredients = db.Column(db.JSON, nullable=True)  # JSON array
     required_ingredients = db.Column(db.JSON, nullable=True)  # JSON array
+    prep_time_minutes = db.Column(db.Integer, nullable=False)
+    cook_time_minutes = db.Column(db.Integer, nullable=False)
     effort = db.Column(db.String(50), nullable=False)  # 'Easy', 'Involved', 'Demanding'
     duration = db.Column(db.String(50), nullable=False)  # 'Quick', 'Timely', 'Slow Cooker'
     type = db.Column(db.String(50), nullable=False)  # 'Main Meal', 'Side Dish', 'Dessert'
@@ -72,8 +74,8 @@ class Recipe(db.Model):
             "instructions": self.instructions,
             "stapleIngredients": self.staple_ingredients or [],
             "requiredIngredients": self.required_ingredients or [],
-            "prepTimeMinutes": 0,
-            "cookTimeMinutes": 0,
+            "prepTimeMinutes": self.prep_time_minutes,
+            "cookTimeMinutes": self.cook_time_minutes,
             "effort": self.effort,
             "duration": self.duration,
             "type": self.type,
@@ -88,7 +90,7 @@ class Ingredient(db.Model):
     name = db.Column(db.String(100), nullable=False)
     quantity = db.Column(db.String(50), nullable=False)
     unit = db.Column(db.String(50), nullable=True)
-    recipe_id = db.Column(db.Integer, db.ForeignKey('recipes.id'), nullable=False)
+    recipe_id = db.Column(db.String(100), db.ForeignKey('recipes.id'), nullable=False)
 
     # Relationship to recipe
     recipe = db.relationship("Recipe", backref="ingredients")
@@ -119,9 +121,6 @@ def get_recipes():
     result = []
     for r in recipes:
         recipe_dict = r.to_dict()
-        # Add ingredients
-        recipe_dict["stapleIngredients"] = [i["name"] for i in r.ingredients]
-        recipe_dict["requiredIngredients"] = [i["name"] for i in r.ingredients]
         result.append(recipe_dict)
 
     return jsonify(result), 200

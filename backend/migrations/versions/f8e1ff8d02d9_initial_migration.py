@@ -33,6 +33,8 @@ def upgrade() -> None:
     sa.Column('instructions', sa.Text(), nullable=False),
     sa.Column('staple_ingredients', sa.JSON(), nullable=True),
     sa.Column('required_ingredients', sa.JSON(), nullable=True),
+    sa.Column('prep_time_minutes', sa.Integer(), nullable=True),
+    sa.Column('cook_time_minutes', sa.Integer(), nullable=True),
     sa.Column('effort', sa.String(length=50), nullable=False),
     sa.Column('duration', sa.String(length=50), nullable=False),
     sa.Column('type', sa.String(length=50), nullable=False),
@@ -45,7 +47,7 @@ def upgrade() -> None:
     sa.Column('name', sa.String(length=100), nullable=False),
     sa.Column('quantity', sa.String(length=50), nullable=False),
     sa.Column('unit', sa.String(length=50), nullable=True),
-    sa.Column('recipe_id', sa.Integer(), nullable=False),
+    sa.Column('recipe_id', sa.String(length=100), nullable=False),
     sa.ForeignKeyConstraint(['recipe_id'], ['recipes.id'], ),
     sa.PrimaryKeyConstraint('id')
     )

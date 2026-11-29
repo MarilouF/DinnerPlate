@@ -22,7 +22,10 @@ def load_seed_data():
             categories_data = json.load(f)
         
         for cat_data in categories_data:
-            cat = Category(name=cat_data['name'])
+            cat = Category(
+                id=cat_data['id'], 
+                name=cat_data['name']
+            )
             db.session.add(cat)
         
         db.session.commit()
@@ -33,13 +36,17 @@ def load_seed_data():
             recipes_data = json.load(f)
         
         recipe = Recipe(
+            id=str(recipes_data['id']),
             name=recipes_data['name'],
-            description=recipes_data['description'],
-            category_id=recipes_data['category_id'],
             instructions=recipes_data['instructions'],
-            prep_time_minutes=recipes_data['prep_time_minutes'],
-            cook_time_minutes=recipes_data['cook_time_minutes'],
-            servings=recipes_data['servings']
+            staple_ingredients=recipes_data.get('stapleIngredients', []),
+            required_ingredients=recipes_data.get('requiredIngredients', []),
+            prep_time_minutes=recipes_data.get('prepTimeMinutes', []),
+            cook_time_minutes=recipes_data.get('cookTimeMinutes', []),
+            effort=recipes_data.get('effort', 'Easy'),
+            duration=recipes_data.get('duration', 'Quick'),
+            type=recipes_data.get('type', 'Main Meal'),
+            category_id=recipes_data['category_id']
         )
         db.session.add(recipe)
         db.session.flush()
@@ -52,6 +59,7 @@ def load_seed_data():
         
         for ing_data in ingredients_data:
             ingredient = Ingredient(
+                id=ing_data['id'], 
                 name=ing_data['name'],
                 quantity=ing_data['quantity'],
                 unit=ing_data['unit'],

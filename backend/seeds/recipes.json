@@ -1,10 +1,13 @@
 {
-    "id": 1,
+    "id": "Chocolate Cookies",
     "name": "Classic Chocolate Chip Cookies",
-    "description": "Delicious homemade chocolate chip cookies that are crispy on the edges and chewy in the middle.",
     "category_id": 1,
     "instructions": "1. Preheat oven to 375°F (190°C).\n2. In a medium bowl, mix butter and sugar until fluffy.\n3. Add eggs one at a time, mixing well after each.\n4. In another bowl, whisk together flour, baking soda, and salt.\n5. Gradually add dry ingredients to wet ingredients.\n6. Stir in chocolate chips.\n7. Drop rounded tablespoons of dough onto ungreased baking sheets.\n8. Bake for 9-11 minutes or until golden brown.\n9. Cool on baking sheet for 2 minutes, then remove to wire rack to cool completely.",
-    "prep_time_minutes": 12,
-    "cook_time_minutes": 9,
-    "servings": 24
+    "stapleIngredients": ["Chocolate Chips", "Flour", "Sugar"],
+    "requiredIngredients": ["Butter", "Eggs", "Vanilla Extract", "Baking Soda", "Salt"],
+    "prepTimeMinutes": 10,
+    "cookTimeMinutes": 30,
+    "effort": "Easy",
+    "duration": "Quick",
+    "type": "Dessert"
 }
