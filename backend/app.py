@@ -10,7 +10,7 @@ from flask_migrate import Migrate
 from dotenv import load_dotenv
 from flask_sqlalchemy import SQLAlchemy
 from typing import List, Dict, Any, Optional
-from api_types import Effort, Duration, Category, Ingredient, Recipe
+from api_types import EffortOptions, DurationOptions, RecipeTypeOptions, Category, Ingredient, Recipe
 
 # Load environment variables
 # Try .env.local first (for local development), then fall back to .env
@@ -39,7 +39,6 @@ class Category(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False, unique=True)
-    created_at = db.Column(db.DateTime, default=db.func.now())
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary matching frontend Category type."""
@@ -50,24 +49,19 @@ class Recipe(db.Model):
     """Recipe model - matches frontend Recipe type."""
     __tablename__ = 'recipes'
 
-    id = db.Column(db.Integer, primary_key=True)  # Will be changed to String in migration
+    id = db.Column(db.String(100), primary_key=True)
     name = db.Column(db.String(200), nullable=False)
-    description = db.Column(db.Text, nullable=True)  # Deprecated but kept for backward compatibility
-    category_id = db.Column(db.Integer, db.ForeignKey('categories.id'), nullable=False)  # Deprecated but kept
-    instructions = db.Column(db.Text, nullable=True)
-    prep_time_minutes = db.Column(db.Integer, default=0)
-    cook_time_minutes = db.Column(db.Integer, default=0)
-    servings = db.Column(db.Integer, default=1)  # Deprecated but kept
-    created_at = db.Column(db.DateTime, default=db.func.now())  # Deprecated but kept
+    instructions = db.Column(db.Text, nullable=False)
     
     # NEW fields to match frontend Recipe type
-    staple_ingredients = db.Column(db.Text, nullable=True)  # JSON/text array
-    required_ingredients = db.Column(db.Text, nullable=True)  # JSON/text array
-    effort = db.Column(db.String(50), nullable=True)  # 'Easy', 'Involved', 'Demanding'
-    duration = db.Column(db.String(50), nullable=True)  # 'Quick', 'Timely', 'Slow Cooker'
-    type = db.Column(db.String(50), nullable=True)  # 'Main Meal', 'Side Dish', 'Dessert'
+    staple_ingredients = db.Column(db.JSON, nullable=True)  # JSON array
+    required_ingredients = db.Column(db.JSON, nullable=True)  # JSON array
+    effort = db.Column(db.String(50), nullable=False)  # 'Easy', 'Involved', 'Demanding'
+    duration = db.Column(db.String(50), nullable=False)  # 'Quick', 'Timely', 'Slow Cooker'
+    type = db.Column(db.String(50), nullable=False)  # 'Main Meal', 'Side Dish', 'Dessert'
 
     # Relationship to category
+    category_id = db.Column(db.Integer, db.ForeignKey('categories.id'), nullable=False)
     category = db.relationship("Category", backref="recipes")
 
     def to_dict(self) -> Dict[str, Any]:
@@ -76,13 +70,13 @@ class Recipe(db.Model):
             "id": self.id,
             "name": self.name,
             "instructions": self.instructions,
-            "stapleIngredients": [],
-            "requiredIngredients": [],
-            "prepTimeMinutes": self.prep_time_minutes,
-            "cookTimeMinutes": self.cook_time_minutes,
-            "effort": Effort.EASY,
-            "duration": Duration.QUICK,
-            "type": "Main Meal",
+            "stapleIngredients": self.staple_ingredients or [],
+            "requiredIngredients": self.required_ingredients or [],
+            "prepTimeMinutes": 0,
+            "cookTimeMinutes": 0,
+            "effort": self.effort,
+            "duration": self.duration,
+            "type": self.type,
         }
 
 
@@ -133,7 +127,7 @@ def get_recipes():
     return jsonify(result), 200
 
 
-@app.route('/api/recipes/<int:recipe_id>', methods=['GET'])
+@app.route('/api/recipes/<recipe_id>', methods=['GET'])
 def get_recipe(recipe_id):
     """Get a specific recipe"""
     recipe = Recipe.query.get(recipe_id)
@@ -141,10 +135,7 @@ def get_recipe(recipe_id):
     if not recipe:
         return jsonify({'error': 'Recipe not found'}), 404
 
-    recipe_dict = recipe.to_dict()
-    recipe_dict["ingredients"] = [i.to_dict() for i in recipe.ingredients]
-
-    return jsonify(recipe_dict), 200
+    return jsonify(recipe.to_dict()), 200
 
 
 @app.route('/api/recipes', methods=['POST'])
@@ -153,13 +144,15 @@ def create_recipe():
     data = request.get_json()
 
     new_recipe = Recipe(
+        id=data.get('id', ''),
         name=data['name'],
-        description=data.get('description', ''),
-        category_id=data.get('category_id', 1),
         instructions=data.get('instructions', ''),
-        prep_time_minutes=data.get('prepTimeMinutes', 0),
-        cook_time_minutes=data.get('cookTimeMinutes', 0),
-        servings=data.get('servings', 1)
+        staple_ingredients=data.get('stapleIngredients', []),
+        required_ingredients=data.get('requiredIngredients', []),
+        category_id=data.get('category_id', 1),
+        effort=data.get('effort', EffortOptions[0]),
+        duration=data.get('duration', DurationOptions[0]),
+        type=data.get('type', RecipeTypeOptions[0])
     )
 
     db.session.add(new_recipe)
@@ -168,7 +161,7 @@ def create_recipe():
     return jsonify(new_recipe.to_dict()), 201
 
 
-@app.route('/api/recipes/<int:recipe_id>', methods=['PUT'])
+@app.route('/api/recipes/<recipe_id>', methods=['PUT'])
 def update_recipe(recipe_id):
     """Update an existing recipe"""
     recipe = Recipe.query.get(recipe_id)
@@ -179,12 +172,13 @@ def update_recipe(recipe_id):
     data = request.get_json()
 
     recipe.name = data.get('name', recipe.name)
-    recipe.description = data.get('description', recipe.description)
-    recipe.category_id = data.get('category_id', recipe.category_id)
     recipe.instructions = data.get('instructions', recipe.instructions)
-    recipe.prep_time_minutes = data.get('prepTimeMinutes', recipe.prep_time_minutes)
-    recipe.cook_time_minutes = data.get('cookTimeMinutes', recipe.cook_time_minutes)
-    recipe.servings = data.get('servings', recipe.servings)
+    recipe.staple_ingredients = data.get('stapleIngredients', recipe.staple_ingredients)
+    recipe.required_ingredients = data.get('requiredIngredients', recipe.required_ingredients)
+    recipe.category_id = data.get('category_id', recipe.category_id)
+    recipe.effort = data.get('effort', recipe.effort)
+    recipe.duration = data.get('duration', recipe.duration)
+    recipe.type = data.get('type', recipe.type)
 
     db.session.commit()
 

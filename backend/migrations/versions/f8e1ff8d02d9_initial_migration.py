@@ -1,8 +1,8 @@
-"""add_recipe_fields
+"""initial_migration
 
-Revision ID: 42f1691fbc4a
+Revision ID: f8e1ff8d02d9
 Revises: 
-Create Date: 2026-11-28 21:51:57.576409
+Create Date: 2026-11-28 22:45:21.048116
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '42f1691fbc4a'
+revision: str = 'f8e1ff8d02d9'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -24,25 +24,19 @@ def upgrade() -> None:
     op.create_table('categories',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('name', sa.String(length=100), nullable=False),
-    sa.Column('created_at', sa.DateTime(), nullable=True),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('name')
     )
     op.create_table('recipes',
-    sa.Column('id', sa.Integer(), nullable=False),
+    sa.Column('id', sa.String(length=100), nullable=False),
     sa.Column('name', sa.String(length=200), nullable=False),
-    sa.Column('description', sa.Text(), nullable=True),
+    sa.Column('instructions', sa.Text(), nullable=False),
+    sa.Column('staple_ingredients', sa.JSON(), nullable=True),
+    sa.Column('required_ingredients', sa.JSON(), nullable=True),
+    sa.Column('effort', sa.String(length=50), nullable=False),
+    sa.Column('duration', sa.String(length=50), nullable=False),
+    sa.Column('type', sa.String(length=50), nullable=False),
     sa.Column('category_id', sa.Integer(), nullable=False),
-    sa.Column('instructions', sa.Text(), nullable=True),
-    sa.Column('prep_time_minutes', sa.Integer(), nullable=True),
-    sa.Column('cook_time_minutes', sa.Integer(), nullable=True),
-    sa.Column('servings', sa.Integer(), nullable=True),
-    sa.Column('created_at', sa.DateTime(), nullable=True),
-    sa.Column('staple_ingredients', sa.Text(), nullable=True),
-    sa.Column('required_ingredients', sa.Text(), nullable=True),
-    sa.Column('effort', sa.String(length=50), nullable=True),
-    sa.Column('duration', sa.String(length=50), nullable=True),
-    sa.Column('type', sa.String(length=50), nullable=True),
     sa.ForeignKeyConstraint(['category_id'], ['categories.id'], ),
     sa.PrimaryKeyConstraint('id')
     )

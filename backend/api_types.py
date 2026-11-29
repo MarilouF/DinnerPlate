@@ -3,21 +3,20 @@
 from dataclasses import dataclass
 from typing import List, Optional
 
-
-@dataclass
-class Effort:
-    """Effort level for recipes."""
-    EASY: str = "Easy"
-    INVOLVED: str = "Involved"
-    DEMANDING: str = "Demanding"
+# Match frontend TypeScript constants
+EffortOptions = ["Easy", "Involved", "Demanding"]
+DurationOptions = ["Quick", "Timely", "Slow Cooker"]
+RecipeTypeOptions = ["Main Meal", "Side Dish", "Dessert"]
 
 
-@dataclass
-class Duration:
-    """Duration level for recipes."""
-    QUICK: str = "Quick"
-    TIMELY: str = "Timely"
-    SLOW_COOKER: str = "Slow Cooker"
+def get_effort_value(effort_str: str) -> str:
+    """Get effort value from string."""
+    return effort_str if effort_str else EffortOptions[0]
+
+
+def get_duration_value(duration_str: str) -> str:
+    """Get duration value from string."""
+    return duration_str if duration_str else DurationOptions[0]
 
 
 @dataclass
@@ -64,6 +63,11 @@ class Ingredient:
         )
 
 
+def get_recipe_type_value(type_str: str) -> str:
+    """Get recipe type value from string."""
+    return type_str if type_str else RecipeTypeOptions[0]
+
+
 @dataclass
 class Recipe:
     """Recipe data structure matching frontend Recipe type."""
@@ -74,8 +78,8 @@ class Recipe:
     required_ingredients: List[str]
     prep_time_minutes: int
     cook_time_minutes: int
-    effort: Effort
-    duration: Duration
+    effort: str
+    duration: str
     type: str
 
     def to_dict(self) -> dict:
@@ -104,7 +108,7 @@ class Recipe:
             required_ingredients=data.get("requiredIngredients", []),
             prep_time_minutes=data.get("prepTimeMinutes", 0),
             cook_time_minutes=data.get("cookTimeMinutes", 0),
-            effort=data.get("effort", Effort.EASY),
-            duration=data.get("duration", Duration.QUICK),
-            type=data.get("type", "Main Meal"),
+            effort=get_effort_value(data.get("effort", "")),
+            duration=get_duration_value(data.get("duration", "")),
+            type=get_recipe_type_value(data.get("type", "")),
         )
