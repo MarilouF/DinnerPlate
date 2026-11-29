@@ -11,7 +11,11 @@ from dotenv import load_dotenv
 from flask_sqlalchemy import SQLAlchemy
 
 # Load environment variables
-load_dotenv()
+# Try .env.local first (for local development), then fall back to .env
+if os.path.exists('.env.local'):
+    load_dotenv('.env.local')
+else:
+    load_dotenv()
 
 # Initialize Flask app
 app = Flask(__name__)
