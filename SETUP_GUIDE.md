@@ -150,7 +150,7 @@ docker compose up frontend -d
 ### Frontend won't connect to backend
 - Ensure backend is running before starting frontend
 - Check CORS configuration in backend
-- Verify NEXT_PUBLIC_API_URL in .env is correct
+- Verify `API_URL` (defaults to `http://localhost:5000/api`; docker-compose sets it to `http://backend:5000/api` for the frontend container)
 
 ### Database connection errors
 - Verify PostgreSQL is accessible

@@ -12,7 +12,7 @@ export const RecipeCard = ({ recipe }: RecipeCardProps) => {
   return (
     <Card className="p-1 gap-1 transition-shadow has-[a:hover]:ring-foreground/25">
       <Link
-        href={`/catalog/${recipe.id}`}
+        href={`/catalog/${encodeURIComponent(recipe.id)}`}
         className="flex flex-col gap-1 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <div className="flex h-[2lh] items-center text-base">

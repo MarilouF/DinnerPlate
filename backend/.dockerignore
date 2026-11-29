@@ -1,0 +1,8 @@
+# Secrets come in at runtime via docker-compose env_file, never baked into the image
+.env
+.env.*
+!.env.example
+__pycache__
+*.py[cod]
+venv
+.venv

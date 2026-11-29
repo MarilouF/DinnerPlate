@@ -1,24 +1,16 @@
 import { Duration, Effort, Recipe, RecipeType } from "../types/recipe";
+import { API_URL } from "./apiUrl";
 
-// TODO: Fetch
 export const fetchRecipes = async (): Promise<Recipe[]> => {
-  //   try {
-  //     console.log("Fetching recipes...");
-  //     const response = await fetch("/api/recipes");
-  //     console.log("Response status:", response.status);
-  //     const text = await response.text();
-  //     console.log("Response text:", text.substring(0, 100));
-  //     const data: Recipe[] = await response.json();
-  //     console.log("Fetched recipes:", data);
-  //     return data;
-  //   } catch (error) {
-  //     console.error("Error fetching recipes:", error);
-  //     return [];
-  //   }
-  return SEED_RECIPES;
+  const response = await fetch(`${API_URL}/recipes`);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch recipes: ${response.status}`);
+  }
+  return response.json();
 };
 
-// TODO: Fetch
+// TODO: GET /api/recipes/:id. Still reads the local seed, so recipes that only
+// exist in the backend (as listed in the catalog) 404 on the details page.
 export const fetchRecipe = async (id: string): Promise<Recipe | undefined> => {
   return SEED_RECIPES.find((recipe) => recipe.id === id);
 };

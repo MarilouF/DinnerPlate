@@ -4,8 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { removeRecipe } from "../../lib/fetchRecipes";
 import type { AddToKeepState } from "../../types/recipe";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://backend:5000/api";
+import { API_URL } from "../../lib/apiUrl";
 
 export async function deleteRecipe(id: string) {
   await removeRecipe(id);

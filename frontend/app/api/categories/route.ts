@@ -1,6 +1,5 @@
 import { connection, NextResponse } from 'next/server';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://backend:5000/api';
+import { API_URL } from '../../lib/apiUrl';
 
 export async function GET() {
   // Proxy to the backend on every request instead of prerendering at build time.
