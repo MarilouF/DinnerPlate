@@ -70,9 +70,15 @@ For specific setup instructions, see the dedicated README files:
 
 ## Todo
 
-[ ] Recipe filters
+[ ] Fix scroll bar in "create recipe" page. Button "Save" and "Next" are not visible at the same time
+[ ] Add Icon / logo
+[ ] Rename "Cooking Recipe Manager" to "DinnerPlate"
+[ ] Create skill so AI can generate a json recipe from text (eg. web page), image (screenshot) and/or video (instagram/tiktok)
+[ ] Add a "Saved" list of recipe so we can remember what we planned on eating
+[ ] Add uniform quantities to ingredients
+[ ] Add json import for recipes (might be able to use seeder already)
 [ ] Paging / sorting in APIs
-[ ] Randomized recipe suggestion
 [ ] Mobile responsive design
+[ ] Add "To Try" tag to recipes
 
 ---
