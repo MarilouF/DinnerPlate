@@ -1,9 +1,11 @@
 """Validation and id generation for recipe create requests."""
 
+import math
 import re
 import unicodedata
-from typing import Any, Callable, Dict, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from ..domain.ingredients import ingredient_object
 from ..domain.options import DURATION_OPTIONS, EFFORT_OPTIONS, RECIPE_TYPE_OPTIONS
 
 
@@ -17,8 +19,47 @@ def _is_minutes(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
 
-def _is_string_list(value: Any) -> bool:
-    return isinstance(value, list) and all(isinstance(item, str) for item in value)
+def _is_positive_number(value: Any) -> bool:
+    """A real, finite, strictly positive number (ints and floats, not bools)."""
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+        and value > 0
+    )
+
+
+def _clean_ingredients(
+    value: Any,
+) -> Tuple[Optional[List[Dict[str, Any]]], Optional[str]]:
+    """
+    Validate an ingredient list ({name, quantity?, unit?} objects).
+    Returns (cleaned, error): a name is required, quantity must be a positive
+    number when given, and a unit is only allowed with a quantity. Any unit
+    string is accepted; it is trimmed and lowercased.
+    """
+    if not isinstance(value, list):
+        return None, "Ingredients must be a list of ingredients."
+    cleaned: List[Dict[str, Any]] = []
+    for item in value:
+        if not isinstance(item, dict):
+            return None, "Each ingredient must be an object with a name."
+        name = item.get("name")
+        name = name.strip() if isinstance(name, str) else ""
+        if not name:
+            return None, "Each ingredient needs a name."
+        quantity = item.get("quantity")
+        if quantity is not None and not _is_positive_number(quantity):
+            return None, "Each ingredient quantity must be a positive number."
+        unit = item.get("unit", "")
+        if unit is None:
+            unit = ""
+        if not isinstance(unit, str):
+            return None, "Each ingredient unit must be text."
+        if unit.strip() and quantity is None:
+            return None, "An ingredient unit requires a quantity."
+        cleaned.append(ingredient_object(name, quantity, unit))
+    return cleaned, None
 
 
 def validate_recipe_payload(
@@ -58,9 +99,16 @@ def validate_recipe_payload(
         if not _is_minutes(data.get(field)):
             errors[field] = f'{label} is required.'
 
-    for field in ('stapleIngredients', 'requiredIngredients'):
-        if not _is_string_list(data.get(field, [])):
-            errors[field] = 'Ingredients must be a list of names.'
+    cleaned_ingredients: Dict[str, List[Dict[str, Any]]] = {}
+    for field, label in (
+        ('stapleIngredients', 'Staple ingredients'),
+        ('requiredIngredients', 'Required ingredients'),
+    ):
+        cleaned, error = _clean_ingredients(data.get(field, []))
+        if error:
+            errors[field] = f'{label}: {error}'
+        else:
+            cleaned_ingredients[field] = cleaned
 
     image_id = data.get('imageId')
     if image_id is not None and not (isinstance(image_id, str) and image_exists(image_id)):
@@ -69,7 +117,6 @@ def validate_recipe_payload(
     if errors:
         return {}, errors
 
-    clean_list = lambda items: [item.strip() for item in items if item.strip()]  # noqa: E731
     return {
         'id': slugify(name),
         'name': name,
@@ -79,7 +126,7 @@ def validate_recipe_payload(
         'duration': data['duration'],
         'prep_time_minutes': data['prepTimeMinutes'],
         'cook_time_minutes': data['cookTimeMinutes'],
-        'staple_ingredients': clean_list(data.get('stapleIngredients', [])),
-        'required_ingredients': clean_list(data.get('requiredIngredients', [])),
+        'staple_ingredients': cleaned_ingredients['stapleIngredients'],
+        'required_ingredients': cleaned_ingredients['requiredIngredients'],
         'image_id': image_id,
     }, {}

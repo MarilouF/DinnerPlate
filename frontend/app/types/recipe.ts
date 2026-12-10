@@ -22,12 +22,23 @@ export const RecipeType = {
 
 export type RecipeType = (typeof RecipeType)[keyof typeof RecipeType];
 
+/**
+ * A structured ingredient: a name plus an optional quantity and unit.
+ * The unit is free text (trimmed + lowercased by the backend); `quantity` is
+ * null for bare-name ingredients like "crème fraîche".
+ */
+export type RecipeIngredient = {
+  name: string;
+  quantity: number | null;
+  unit: string;
+};
+
 export type Recipe = {
   id: string;
   name: string;
   instructions: string;
-  stapleIngredients: string[];
-  requiredIngredients: string[];
+  stapleIngredients: RecipeIngredient[];
+  requiredIngredients: RecipeIngredient[];
   prepTimeMinutes: number;
   cookTimeMinutes: number;
   effort: Effort;
@@ -35,6 +46,10 @@ export type Recipe = {
   type: RecipeType;
   /** Uploaded photo; null shows the blob illustration instead. */
   imageId: string | null;
+  /** Bookmarked via "Add ingredients"; the Saved Recipes page lists saved recipes. */
+  saved: boolean;
+  /** When the recipe was saved (ISO string); null when unsaved. */
+  savedAt: string | null;
 };
 
 export type Category = {
@@ -42,8 +57,11 @@ export type Category = {
   name: string;
 };
 
+/** Form state of an ingredient: quantity stays raw text while typing (comma/dot tolerant). */
 export type DraftIngredient = {
   name: string;
+  quantity: string;
+  unit: string;
   staple: boolean;
 };
 
@@ -70,8 +88,11 @@ export type RequiredRecipeField =
   | "prepTimeMinutes"
   | "cookTimeMinutes";
 
-/** Body of POST /api/recipes: the backend generates the id from the name. */
-export type NewRecipe = Omit<Recipe, "id">;
+/**
+ * Body of POST/PUT /api/recipes: the backend generates the id from the name and
+ * owns the saved state, so neither is part of the payload.
+ */
+export type NewRecipe = Omit<Recipe, "id" | "saved" | "savedAt">;
 
 export type CreateRecipeState = {
   errors?: Partial<Record<RequiredRecipeField, string>>;
@@ -80,6 +101,13 @@ export type CreateRecipeState = {
 };
 
 export type AddToKeepState = {
+  status: "idle" | "success" | "error";
+  message?: string;
+  /** True when marking the recipe saved failed; no clipboard fallback in that case. */
+  saveFailed?: boolean;
+};
+
+export type SavedActionState = {
   status: "idle" | "success" | "error";
   message?: string;
 };

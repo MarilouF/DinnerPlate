@@ -7,7 +7,7 @@ from .config import Config
 from .errors import register_error_handlers
 from .extensions import db, migrate
 from .cli import register_cli
-from .routes import health, images, keep, recipes, staples
+from .routes import health, images, keep, recipes, saved, staples
 
 
 def create_app(config: type = Config) -> Flask:
@@ -19,7 +19,7 @@ def create_app(config: type = Config) -> Flask:
     CORS(app, origins=app.config["CORS_ORIGINS"])
 
     register_error_handlers(app)
-    for blueprint in (health.bp, recipes.bp, images.bp, keep.bp, staples.bp):
+    for blueprint in (health.bp, recipes.bp, images.bp, keep.bp, saved.bp, staples.bp):
         app.register_blueprint(blueprint)
     register_cli(app)
 

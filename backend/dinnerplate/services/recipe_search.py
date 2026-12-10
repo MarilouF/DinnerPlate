@@ -31,9 +31,14 @@ def _matches(expression, pattern):
 
 
 def _any_element_matches(json_array_column, pattern):
-    """EXISTS (SELECT 1 FROM json_array_elements_text(column) WHERE value matches pattern)."""
-    elements = func.json_array_elements_text(json_array_column).table_valued('value').alias()
-    return select(literal(1)).select_from(elements).where(_matches(elements.c.value, pattern)).exists()
+    """EXISTS (SELECT 1 FROM json_array_elements(column) WHERE value->>'name' matches pattern).
+
+    Ingredients are objects ({name, quantity, unit}); only the name is searched,
+    so quantity/unit values never leak into search results.
+    """
+    elements = func.json_array_elements(json_array_column).table_valued('value').alias()
+    names = elements.c.value.op('->>')('name')
+    return select(literal(1)).select_from(elements).where(_matches(names, pattern)).exists()
 
 
 def search_filter(recipe_model, query: str):

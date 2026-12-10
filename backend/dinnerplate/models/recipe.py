@@ -19,6 +19,8 @@ class Recipe(db.Model):
     duration = db.Column(db.String(50), nullable=False)
     type = db.Column(db.String(50), nullable=False)
     image_id = db.Column(db.String(200), nullable=True)  # file in the images folder, see services/images.py
+    saved = db.Column(db.Boolean, nullable=False, server_default="false")  # bookmarked via "Add ingredients"
+    saved_at = db.Column(db.DateTime(timezone=True), nullable=True)  # when it was saved; cleared on unsave
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -33,4 +35,6 @@ class Recipe(db.Model):
             "duration": self.duration,
             "type": self.type,
             "imageId": self.image_id,
+            "saved": self.saved,
+            "savedAt": self.saved_at.isoformat() if self.saved_at else None,
         }

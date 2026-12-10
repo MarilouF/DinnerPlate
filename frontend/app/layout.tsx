@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Cooking Recipes Manager",
+  title: "DinnerPlate",
   description: "Manage your cooking recipes",
 };
 

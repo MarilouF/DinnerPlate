@@ -6,3 +6,4 @@ python-dotenv==1.0.0
 gunicorn==21.2.0
 flask-migrate==4.0.5
 gkeepapi==0.16.0
+pytest==8.3.4

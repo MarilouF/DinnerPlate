@@ -32,3 +32,6 @@ build/
 
 # Uploaded recipe images (local backend runs)
 /images/
+
+# Orchestrate task logs (local audit only, never committed)
+log/

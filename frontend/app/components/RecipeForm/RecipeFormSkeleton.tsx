@@ -4,7 +4,7 @@ const Bar = ({ className }: { className: string }) => (
 
 export const RecipeFormSkeleton = () => {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-2 p-4">
+    <div className="mx-auto flex h-dvh w-full max-w-md flex-col gap-2 p-4">
       <div className="flex items-center justify-between">
         <Bar className="size-8 rounded-full" />
         <Bar className="h-9 w-20 rounded-full" />

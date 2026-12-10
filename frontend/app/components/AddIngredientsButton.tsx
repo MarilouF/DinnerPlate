@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { addIngredientsToKeep } from "../catalog/[id]/actions";
 import { startDeferredCopy, type DeferredCopy } from "../lib/deferredCopy";
-import type { AddToKeepState } from "../types/recipe";
+import { formatIngredient } from "../lib/ingredients";
+import type { AddToKeepState, RecipeIngredient } from "../types/recipe";
 
 type AddIngredientsButtonProps = {
   recipeId: string;
-  /** Copied to the clipboard if Google Keep can't be updated. */
-  ingredients: string[];
+  /** Copied to the clipboard if Google Keep can't be updated, with quantities
+   *  and units included ("1.5 cup sugar", "2 eggs"), one per line. */
+  ingredients: RecipeIngredient[];
   size?: "default" | "lg";
   className?: string;
 };
@@ -40,7 +42,16 @@ export const AddIngredientsButton = ({
         return next;
       }
 
-      const copied = await copy.copy(ingredients.join("\n"));
+      // A save failure is an error state; the clipboard fallback must not mask it.
+      if (next.saveFailed) {
+        copy.cancel();
+        toast.add({ type: "error", title: next.message });
+        return next;
+      }
+
+      const copied = await copy.copy(
+        ingredients.map((ingredient) => formatIngredient(ingredient)).join("\n"),
+      );
       toast.add(
         copied
           ? {
@@ -51,7 +62,7 @@ export const AddIngredientsButton = ({
           : {
               type: "error",
               title: next.message,
-              description: "Couldn't copy the ingredients either. Please try again.",
+              description: "The recipe was saved, but we couldn't copy the ingredients either.",
             },
       );
       return next;

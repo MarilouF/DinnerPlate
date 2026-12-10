@@ -16,6 +16,8 @@ const seasonalPick = (): Recipe => ({
   duration: Duration.slowCooker,
   type: RecipeType.mainMeal,
   imageId: "dca1cd4f-8cf1-4b8d-ac9b-d79ada3c0c27",
+  saved: false,
+  savedAt: null,
 });
 
 /** Weighting step applied to random picks before they're shown. */

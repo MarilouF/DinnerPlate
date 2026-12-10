@@ -1,4 +1,4 @@
-# Cooking Recipes Web App
+# DinnerPlate
 
 A full-stack web application for managing cooking recipes with:
 
@@ -70,12 +70,10 @@ For specific setup instructions, see the dedicated README files:
 
 ## Todo
 
-[ ] Fix scroll bar in "create recipe" page. Button "Save" and "Next" are not visible at the same time
-[ ] Add Icon / logo
-[ ] Rename "Cooking Recipe Manager" to "DinnerPlate"
+[ ] fix style empty saved recipes / clear all saved recipe popup
+[ ] merge quantity and unit text box
+[ ] skill pour deploy sur le raspberry pi
 [ ] Create skill so AI can generate a json recipe from text (eg. web page), image (screenshot) and/or video (instagram/tiktok)
-[ ] Add a "Saved" list of recipe so we can remember what we planned on eating
-[ ] Add uniform quantities to ingredients
 [ ] Add json import for recipes (might be able to use seeder already)
 [ ] Paging / sorting in APIs
 [ ] Mobile responsive design

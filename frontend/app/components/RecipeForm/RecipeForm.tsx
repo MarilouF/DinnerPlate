@@ -45,6 +45,7 @@ export const RecipeForm = ({
     draft,
     setField,
     addIngredient,
+    updateIngredient,
     removeIngredient,
     setStaple,
     reset,
@@ -90,6 +91,8 @@ export const RecipeForm = ({
   }, [state]);
 
   return (
+    // Exactly one viewport tall: the carousel takes the remaining space and
+    // scrolls internally, so the nav buttons never get pushed below the fold.
     <form
       noValidate
       onSubmit={(event) => {
@@ -97,7 +100,7 @@ export const RecipeForm = ({
         shouldReset.current = true;
         startTransition(() => formAction(draft));
       }}
-      className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-2 p-4"
+      className="mx-auto flex h-dvh w-full max-w-md flex-col gap-2 p-4"
     >
       <RecipeFormTopBar pending={pending} backHref={backHref} />
       <StepCarousel step={step} onStepChange={setStep}>
@@ -114,6 +117,7 @@ export const RecipeForm = ({
             key="ingredients"
             draft={draft}
             addIngredient={addIngredient}
+            updateIngredient={updateIngredient}
             removeIngredient={removeIngredient}
             setStaple={setStaple}
           />,

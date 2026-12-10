@@ -1,3 +1,4 @@
+import os
 import sys
 from os.path import abspath, dirname
 sys.path.insert(0, abspath(dirname(dirname(__file__))))
@@ -12,6 +13,10 @@ from alembic import context
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
+
+# Prefer DATABASE_URL (set by docker compose) over the localhost default in alembic.ini.
+if os.getenv("DATABASE_URL"):
+    config.set_main_option("sqlalchemy.url", os.environ["DATABASE_URL"])
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

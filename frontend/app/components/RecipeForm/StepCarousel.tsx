@@ -19,7 +19,10 @@ export const StepCarousel = ({ step, onStepChange, children }: StepCarouselProps
   });
 
   return (
-    <div className="flex-1 overflow-hidden [touch-action:pan-y]" {...handlers}>
+    // min-h-0 lets the carousel shrink below its content inside the column
+    // flex form; each step then scrolls internally instead of pushing the
+    // nav buttons off screen.
+    <div className="min-h-0 flex-1 overflow-hidden [touch-action:pan-y]" {...handlers}>
       <div
         className={cn(
           "flex h-full transition-transform duration-300 ease-out motion-reduce:transition-none",
@@ -32,7 +35,7 @@ export const StepCarousel = ({ step, onStepChange, children }: StepCarouselProps
             key={index}
             inert={index !== step}
             aria-hidden={index !== step}
-            className="w-full shrink-0 px-0.5 py-1"
+            className="h-full w-full shrink-0 overflow-y-auto overscroll-contain px-0.5 py-1"
           >
             {child}
           </section>

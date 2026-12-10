@@ -1,10 +1,12 @@
 import { ApiError } from "./apiFetch";
 import { deleteImage, uploadImage } from "./recipesApi";
+import { parseQuantityText } from "./ingredients";
 import {
   Duration,
   Effort,
   RecipeType,
   type CreateRecipeState,
+  type DraftIngredient,
   type NewRecipe,
   type Recipe,
   type RecipeDraft,
@@ -38,15 +40,52 @@ export const validateDraft = (draft: RecipeDraft): CreateRecipeState["errors"] =
   return Object.keys(errors).length > 0 ? errors : undefined;
 };
 
+/**
+ * Quantity validity per the ingredient spec: a non-empty quantity must be a
+ * positive number, and a unit is only allowed with a quantity.
+ */
+export const ingredientError = (
+  ingredient: DraftIngredient,
+): string | undefined => {
+  const quantityText = ingredient.quantity.trim();
+  if (quantityText && parseQuantityText(quantityText) === null) {
+    return "Ingredient quantities must be a positive number.";
+  }
+  if (!quantityText && ingredient.unit.trim()) {
+    return "An ingredient unit needs a quantity.";
+  }
+  return undefined;
+};
+
+/** First invalid ingredient's error, or undefined when all drafts are valid. */
+export const ingredientErrors = (
+  draft: RecipeDraft,
+): string | undefined => {
+  for (const ingredient of draft.ingredients) {
+    const error = ingredientError(ingredient);
+    if (error) return error;
+  }
+  return undefined;
+};
+
+/** Draft ingredient -> API object shape ({name, quantity, unit}). */
+const toApiIngredient = (ingredient: DraftIngredient) => {
+  const quantityText = ingredient.quantity.trim();
+  const quantity = quantityText ? parseQuantityText(quantityText) : null;
+  return {
+    name: ingredient.name.trim(),
+    quantity,
+    unit: quantity === null ? "" : ingredient.unit.trim(),
+  };
+};
+
 export const toNewRecipe = (draft: RecipeDraft): NewRecipe => {
-  const ingredients = draft.ingredients
-    .map((ingredient) => ({ ...ingredient, name: ingredient.name.trim() }))
-    .filter((ingredient) => ingredient.name);
+  const named = draft.ingredients.filter((ingredient) => ingredient.name.trim());
   return {
     name: draft.name.trim(),
     instructions: draft.instructions.trim(),
-    requiredIngredients: ingredients.filter((i) => !i.staple).map((i) => i.name),
-    stapleIngredients: ingredients.filter((i) => i.staple).map((i) => i.name),
+    requiredIngredients: named.filter((i) => !i.staple).map(toApiIngredient),
+    stapleIngredients: named.filter((i) => i.staple).map(toApiIngredient),
     prepTimeMinutes: draft.prepTimeMinutes as number,
     cookTimeMinutes: draft.cookTimeMinutes as number,
     effort: draft.effort as Effort,
@@ -55,6 +94,17 @@ export const toNewRecipe = (draft: RecipeDraft): NewRecipe => {
     imageId: draft.imageId,
   };
 };
+
+/** API object shape -> draft ingredient (quantity back to raw text for editing). */
+const fromApiIngredient = (
+  ingredient: Recipe["requiredIngredients"][number],
+  staple: boolean,
+): DraftIngredient => ({
+  name: ingredient.name,
+  quantity: ingredient.quantity === null || ingredient.quantity === undefined ? "" : String(ingredient.quantity),
+  unit: ingredient.unit ?? "",
+  staple,
+});
 
 /** Prefills the form from a saved recipe: required ingredients first, then staples. */
 export const recipeToDraft = (recipe: Recipe): RecipeDraft => ({
@@ -65,8 +115,8 @@ export const recipeToDraft = (recipe: Recipe): RecipeDraft => ({
   prepTimeMinutes: recipe.prepTimeMinutes,
   cookTimeMinutes: recipe.cookTimeMinutes,
   ingredients: [
-    ...recipe.requiredIngredients.map((name) => ({ name, staple: false })),
-    ...recipe.stapleIngredients.map((name) => ({ name, staple: true })),
+    ...recipe.requiredIngredients.map((ingredient) => fromApiIngredient(ingredient, false)),
+    ...recipe.stapleIngredients.map((ingredient) => fromApiIngredient(ingredient, true)),
   ],
   instructions: recipe.instructions,
   imageId: recipe.imageId,
@@ -100,6 +150,8 @@ export const saveRecipe = async (
 ): Promise<{ id: string } | CreateRecipeState> => {
   const errors = validateDraft(draft);
   if (errors) return { errors };
+  const ingredientProblem = ingredientErrors(draft);
+  if (ingredientProblem) return { message: ingredientProblem };
 
   // Upload a newly picked image only now, so abandoned forms leave no stray files.
   let uploadedImageId: string | null = null;
