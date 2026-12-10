@@ -21,6 +21,14 @@ The backend `AGENTS.md` only covers backend-specific operations.
 
 ## Skills
 
+### deploy
+
+Deploys the app to the Raspberry Pi (192.168.2.252) over SSH: pulls the branch, runs Alembic migrations (forward-only), and rebuilds/restarts the containers. Never destroys database data.
+
+To use, type `/deploy` in Pi.
+
+**Skill location:** `.agents/skills/deploy/SKILL.md`
+
 ### backend
 
 Manages the backend Docker container. Available commands:

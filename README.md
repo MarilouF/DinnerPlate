@@ -72,7 +72,6 @@ For specific setup instructions, see the dedicated README files:
 
 [ ] fix style empty saved recipes / clear all saved recipe popup
 [ ] merge quantity and unit text box
-[ ] skill pour deploy sur le raspberry pi
 [ ] Create skill so AI can generate a json recipe from text (eg. web page), image (screenshot) and/or video (instagram/tiktok)
 [ ] Add json import for recipes (might be able to use seeder already)
 [ ] Paging / sorting in APIs
